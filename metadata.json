@@ -1,0 +1,6 @@
+{
+  "name": "ÉtudeLab",
+  "description": "Studio d'apprentissage IA pour étudiants : résumés structurés, quiz, exercices corrigés, cartes visuelles, modèles 3D interactifs, recherche et capsules vidéo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

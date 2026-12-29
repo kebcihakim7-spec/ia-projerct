@@ -1,0 +1,286 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Hardened Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isBoundedStringList(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxLen &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'studyLevel', 'specialty', 'language',
+          'pedagogicalLevel', 'archived', 'isDefault', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'studyLevel', 'specialty', 'institution', 'language',
+          'pedagogicalLevel', 'learningStyle', 'depth', 'helpLevel', 'rhythm',
+          'goals', 'archived', 'isDefault', 'subjects', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.studyLevel is string && data.studyLevel.size() <= 60 &&
+        data.specialty is string && data.specialty.size() <= 100 &&
+        isOptionalString(data, 'institution', 120) &&
+        data.language is string && data.language.size() <= 40 &&
+        data.pedagogicalLevel in ['Débutant', 'Intermédiaire', 'Avancé'] &&
+        (!('learningStyle' in data) || data.learningStyle in ['Visuel', 'Pratique', 'Théorique', 'Mixte']) &&
+        (!('depth' in data) || data.depth in ['Rapide', 'Normal', 'Approfondi']) &&
+        (!('helpLevel' in data) || data.helpLevel in ['Indices progressifs', 'Solution détaillée']) &&
+        (!('rhythm' in data) || data.rhythm in ['Séances courtes', 'Révision régulière', 'Approfondissement']) &&
+        isOptionalString(data, 'goals', 400) &&
+        data.archived is bool &&
+        data.isDefault is bool &&
+        isBoundedStringList(data, 'subjects', 30) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCourse(data, userId, profileId) {
+      return data.keys().hasAll([
+          'ownerId', 'profileId', 'title', 'subject', 'analysisStatus',
+          'favorite', 'content', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'profileId', 'title', 'subject', 'chapter', 'collectionName',
+          'level', 'language', 'durationMin', 'analysisStatus', 'favorite',
+          'tags', 'topics', 'content', 'personalNotes', 'sections',
+          'coverImage', 'preset3D', 'nextReviewAt', 'reviewIntervalDays',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.profileId == profileId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.subject is string && data.subject.size() <= 80 &&
+        isOptionalString(data, 'chapter', 100) &&
+        isOptionalString(data, 'collectionName', 80) &&
+        isOptionalString(data, 'level', 60) &&
+        isOptionalString(data, 'language', 40) &&
+        isOptionalNumber(data, 'durationMin') &&
+        data.analysisStatus in ['en attente', 'en cours', 'terminé', 'erreur'] &&
+        data.favorite is bool &&
+        isBoundedStringList(data, 'tags', 10) &&
+        isBoundedStringList(data, 'topics', 15) &&
+        data.content is string && data.content.size() <= 50000 &&
+        isOptionalString(data, 'personalNotes', 10000) &&
+        (!('sections' in data) || (data.sections is list && data.sections.size() <= 25 && (data.sections.size() == 0 || data.sections[0] is map))) &&
+        isOptionalString(data, 'coverImage', 300) &&
+        isOptionalString(data, 'preset3D', 40) &&
+        isOptionalString(data, 'nextReviewAt', 40) &&
+        isOptionalNumber(data, 'reviewIntervalDays') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduction(data, userId, profileId, courseId) {
+      return data.keys().hasAll([
+          'ownerId', 'profileId', 'courseId', 'type', 'title',
+          'sourceMode', 'flagged', 'data', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'profileId', 'courseId', 'type', 'title', 'format',
+          'scopeLabel', 'sourceMode', 'flagged', 'flagReason', 'data',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.profileId == profileId &&
+        data.courseId == courseId &&
+        data.type in ['summary', 'sheet', 'quiz', 'exercises', 'visuals', 'scene3d', 'video_script', 'video_search', 'correction', 'mindmap', 'image_analysis'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        isOptionalString(data, 'format', 60) &&
+        isOptionalString(data, 'scopeLabel', 120) &&
+        data.sourceMode in ['course_only', 'course_plus_general'] &&
+        data.flagged is bool &&
+        isOptionalString(data, 'flagReason', 300) &&
+        data.data is map &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId, profileId) {
+      return data.keys().hasAll([
+          'ownerId', 'profileId', 'title', 'sourceMode',
+          'messages', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'profileId', 'courseId', 'title', 'chapterLabel',
+          'sourceMode', 'messages', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.profileId == profileId &&
+        isOptionalString(data, 'courseId', 128) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        isOptionalString(data, 'chapterLabel', 120) &&
+        data.sourceMode in ['course_only', 'course_plus_general'] &&
+        data.messages is list && data.messages.size() <= 60 &&
+        (data.messages.size() == 0 || data.messages[0] is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProgress(data, userId, profileId) {
+      return data.keys().hasAll([
+          'ownerId', 'profileId', 'concept', 'attempts', 'correctCount',
+          'errorCount', 'consecutiveErrors', 'masteryStatus', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'profileId', 'courseId', 'subject', 'concept',
+          'attempts', 'correctCount', 'errorCount', 'consecutiveErrors',
+          'masteryStatus', 'nextReviewAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.profileId == profileId &&
+        isOptionalString(data, 'courseId', 128) &&
+        isOptionalString(data, 'subject', 80) &&
+        data.concept is string && data.concept.size() >= 1 && data.concept.size() <= 120 &&
+        data.attempts is number && data.attempts >= 0 &&
+        data.correctCount is number && data.correctCount >= 0 &&
+        data.errorCount is number && data.errorCount >= 0 &&
+        data.consecutiveErrors is number && data.consecutiveErrors >= 0 &&
+        data.masteryStatus in ['mastered', 'learning', 'weak'] &&
+        isOptionalString(data, 'nextReviewAt', 40) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+    match /users/{userId}/profiles/{profileId} {
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow get: if isOwner(userId) && isValidId(profileId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId) && isValidId(profileId) &&
+        isValidProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isValidId(profileId) &&
+        isValidProfile(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'studyLevel', 'specialty', 'institution', 'language',
+          'pedagogicalLevel', 'learningStyle', 'depth', 'helpLevel', 'rhythm',
+          'goals', 'archived', 'isDefault', 'subjects', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(profileId) && existing().ownerId == request.auth.uid;
+
+      match /courses/{courseId} {
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid && resource.data.profileId == profileId;
+        allow get: if isOwner(userId) && isValidId(courseId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(courseId) &&
+          isValidCourse(incoming(), userId, profileId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(courseId) &&
+          isValidCourse(incoming(), userId, profileId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().profileId == existing().profileId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subject', 'chapter', 'collectionName', 'level', 'language',
+            'durationMin', 'analysisStatus', 'favorite', 'tags', 'topics',
+            'content', 'personalNotes', 'sections', 'coverImage', 'preset3D',
+            'nextReviewAt', 'reviewIntervalDays', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(courseId) && existing().ownerId == request.auth.uid;
+
+        match /productions/{productionId} {
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid && resource.data.profileId == profileId && resource.data.courseId == courseId;
+          allow get: if isOwner(userId) && isValidId(productionId) && existing().ownerId == request.auth.uid;
+          allow create: if isOwner(userId) && isValidId(productionId) &&
+            isValidProduction(incoming(), userId, profileId, courseId) &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time;
+          allow update: if isOwner(userId) && isValidId(productionId) &&
+            isValidProduction(incoming(), userId, profileId, courseId) &&
+            incoming().ownerId == existing().ownerId &&
+            incoming().profileId == existing().profileId &&
+            incoming().courseId == existing().courseId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'flagged', 'flagReason', 'data', 'updatedAt'
+            ]);
+          allow delete: if isOwner(userId) && isValidId(productionId) && existing().ownerId == request.auth.uid;
+        }
+      }
+
+      match /conversations/{conversationId} {
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid && resource.data.profileId == profileId;
+        allow get: if isOwner(userId) && isValidId(conversationId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(conversationId) &&
+          isValidConversation(incoming(), userId, profileId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(conversationId) &&
+          isValidConversation(incoming(), userId, profileId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().profileId == existing().profileId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'courseId', 'chapterLabel', 'sourceMode', 'messages', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(conversationId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /progress/{progressId} {
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid && resource.data.profileId == profileId;
+        allow get: if isOwner(userId) && isValidId(progressId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(progressId) &&
+          isValidProgress(incoming(), userId, profileId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(progressId) &&
+          isValidProgress(incoming(), userId, profileId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().profileId == existing().profileId &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'courseId', 'subject', 'concept', 'attempts', 'correctCount',
+            'errorCount', 'consecutiveErrors', 'masteryStatus', 'nextReviewAt', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(progressId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

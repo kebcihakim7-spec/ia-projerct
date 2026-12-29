@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "StudyProfile": {
+      "title": "StudyProfile",
+      "description": "Independent study profile belonging to a single user account. Isolates courses, AI history, conversations, and progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "studyLevel": { "type": "string", "maxLength": 60 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "institution": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "maxLength": 40 },
+        "pedagogicalLevel": { "type": "string", "enum": ["Débutant", "Intermédiaire", "Avancé"] },
+        "learningStyle": { "type": "string", "enum": ["Visuel", "Pratique", "Théorique", "Mixte"] },
+        "depth": { "type": "string", "enum": ["Rapide", "Normal", "Approfondi"] },
+        "helpLevel": { "type": "string", "enum": ["Indices progressifs", "Solution détaillée"] },
+        "rhythm": { "type": "string", "enum": ["Séances courtes", "Révision régulière", "Approfondissement"] },
+        "goals": { "type": "string", "maxLength": 400 },
+        "archived": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "subjects": { "type": "array", "description": "Bounded list of subject names (max 30)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "studyLevel", "specialty", "language", "pedagogicalLevel", "archived", "isDefault", "createdAt", "updatedAt"]
+    },
+    "CourseDoc": {
+      "title": "CourseDoc",
+      "description": "Course document scoped strictly to one profile, with extracted outline, metadata, and personal notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "chapter": { "type": "string", "maxLength": 100 },
+        "collectionName": { "type": "string", "maxLength": 80 },
+        "level": { "type": "string", "maxLength": 60 },
+        "language": { "type": "string", "maxLength": 40 },
+        "durationMin": { "type": "number" },
+        "analysisStatus": { "type": "string", "enum": ["en attente", "en cours", "terminé", "erreur"] },
+        "favorite": { "type": "boolean" },
+        "tags": { "type": "array", "description": "Bounded tags array (max 10)." },
+        "topics": { "type": "array", "description": "Bounded topics array (max 15)." },
+        "content": { "type": "string", "maxLength": 50000 },
+        "personalNotes": { "type": "string", "maxLength": 10000 },
+        "sections": { "type": "array", "description": "Detected chapters/sections (max 25)." },
+        "coverImage": { "type": "string", "maxLength": 300 },
+        "preset3D": { "type": "string", "maxLength": 40 },
+        "nextReviewAt": { "type": "string", "maxLength": 40 },
+        "reviewIntervalDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "profileId", "title", "subject", "analysisStatus", "favorite", "content", "createdAt", "updatedAt"]
+    },
+    "Production": {
+      "title": "Production",
+      "description": "Saved AI output linked to a specific course inside a profile (summary, sheet, quiz, exercises, visuals, 3D, video, correction).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["summary", "sheet", "quiz", "exercises", "visuals", "scene3d", "video_script", "video_search", "correction", "mindmap", "image_analysis"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "format": { "type": "string", "maxLength": 60 },
+        "scopeLabel": { "type": "string", "maxLength": 120 },
+        "sourceMode": { "type": "string", "enum": ["course_only", "course_plus_general"] },
+        "flagged": { "type": "boolean" },
+        "flagReason": { "type": "string", "maxLength": 300 },
+        "data": { "type": "object", "description": "Structured JSON payload stored as native Firestore map." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "profileId", "courseId", "type", "title", "sourceMode", "flagged", "data", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Contextual AI Professor conversation thread strictly scoped to one profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "chapterLabel": { "type": "string", "maxLength": 120 },
+        "sourceMode": { "type": "string", "enum": ["course_only", "course_plus_general"] },
+        "messages": { "type": "array", "description": "Bounded message history (max 60 messages)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "profileId", "title", "sourceMode", "messages", "createdAt", "updatedAt"]
+    },
+    "ConceptProgress": {
+      "title": "ConceptProgress",
+      "description": "Mastery and gap detection record for a concept within a profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "concept": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "attempts": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "errorCount": { "type": "number" },
+        "consecutiveErrors": { "type": "number" },
+        "masteryStatus": { "type": "string", "enum": ["mastered", "learning", "weak"] },
+        "nextReviewAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "profileId", "concept", "attempts", "correctCount", "errorCount", "consecutiveErrors", "masteryStatus", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/StudyProfile" },
+      "description": "User's independent study profiles."
+    },
+    "/users/{userId}/profiles/{profileId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseDoc" },
+      "description": "Courses scoped strictly to a study profile."
+    },
+    "/users/{userId}/profiles/{profileId}/courses/{courseId}/productions/{productionId}": {
+      "schema": { "$ref": "#/entities/Production" },
+      "description": "Saved AI productions belonging to a course."
+    },
+    "/users/{userId}/profiles/{profileId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Contextual AI Professor conversations scoped strictly to a profile."
+    },
+    "/users/{userId}/profiles/{profileId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/ConceptProgress" },
+      "description": "Per-concept mastery and gap detection records."
+    }
+  }
+}
