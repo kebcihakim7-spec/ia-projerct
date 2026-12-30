@@ -430,20 +430,20 @@ export function VideosView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-slate-500 mb-1">
+          <p className="text-xs font-medium text-[#58675D] mb-1">
             Médias & Vidéo · {course.title}
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#16201A]">
             Capsules animées et recherche de vidéos
           </h2>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-[#E3EBE5] rounded-lg">
           <button
             type="button"
             onClick={() => setTab("studio")}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
-              tab === "studio" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              tab === "studio" ? "bg-white text-[#16201A] shadow-xs" : "text-[#46554C] hover:text-[#16201A]"
             }`}
           >
             Générateur de capsule
@@ -452,7 +452,7 @@ export function VideosView({
             type="button"
             onClick={() => setTab("search")}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
-              tab === "search" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              tab === "search" ? "bg-white text-[#16201A] shadow-xs" : "text-[#46554C] hover:text-[#16201A]"
             }`}
           >
             Rechercher des vidéos
@@ -462,14 +462,14 @@ export function VideosView({
 
       {tab === "studio" ? (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-white border border-slate-200 rounded-xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 lg-subcard rounded-[22px]">
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <label className="flex items-center gap-2">
-                <span className="font-medium text-slate-600">Ton :</span>
+                <span className="font-medium text-[#46554C]">Ton :</span>
                 <select
                   value={videoStyle}
                   onChange={(e) => setVideoStyle(e.target.value)}
-                  className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                  className="px-3 py-1.5 bg-white/48 border border-white/68 rounded-lg"
                 >
                   <option value="Pédagogique">Pédagogique et clair</option>
                   <option value="Vulgarisation rapide">Vulgarisation rapide</option>
@@ -477,11 +477,11 @@ export function VideosView({
                 </select>
               </label>
               <label className="flex items-center gap-2">
-                <span className="font-medium text-slate-600">Durée cible :</span>
+                <span className="font-medium text-[#46554C]">Durée cible :</span>
                 <select
                   value={durationTarget}
                   onChange={(e) => setDurationTarget(e.target.value as "tres_courte" | "courte" | "approfondie")}
-                  className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                  className="px-3 py-1.5 bg-white/48 border border-white/68 rounded-lg"
                 >
                   <option value="tres_courte">Très courte (~30 s)</option>
                   <option value="courte">Courte (~60 s)</option>
@@ -493,7 +493,7 @@ export function VideosView({
               type="button"
               onClick={handleGenerateScript}
               disabled={generatingScript}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white rounded-full lg-btn-primary disabled:opacity-60 cursor-pointer"
             >
               {generatingScript ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
               <span>{generatingScript ? "Génération…" : script ? "Régénérer la capsule" : "Générer ma capsule vidéo"}</span>
@@ -507,9 +507,9 @@ export function VideosView({
           )}
 
           {!script ? (
-            <div className="p-12 bg-white border border-slate-200 rounded-xl text-center">
-              <h3 className="text-lg font-semibold text-slate-900">Transforme ce cours en capsule explicative</h3>
-              <p className="text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
+            <div className="p-12 lg-subcard rounded-[22px] text-center">
+              <h3 className="text-lg font-semibold text-[#16201A]">Transforme ce cours en capsule explicative</h3>
+              <p className="text-sm text-[#58675D] mt-1.5 max-w-md mx-auto">
                 L'IA génère un storyboard narré avec schémas animés, sous-titres, voix off, transcription téléchargeable, quiz final et export WebM.
               </p>
             </div>
@@ -517,11 +517,11 @@ export function VideosView({
             <div className="space-y-5">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div className="lg:col-span-8 space-y-3">
-                  <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#0F172A]">
+                  <div className="rounded-xl overflow-hidden border border-white/68 bg-[#0F172A]">
                     <canvas ref={canvasRef} width={1280} height={720} className="w-full h-auto block" />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white border border-slate-200 rounded-xl">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 lg-subcard rounded-[22px]">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -532,7 +532,7 @@ export function VideosView({
                           }
                           setIsPlaying((p) => !p);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white rounded-full lg-btn-primary cursor-pointer"
                       >
                         {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                         {isPlaying ? "Pause" : "Lire"}
@@ -544,7 +544,7 @@ export function VideosView({
                           setSceneIdx(0);
                           setSceneProgress(0);
                         }}
-                        className="p-2 text-slate-600 bg-slate-100 rounded-lg cursor-pointer"
+                        className="p-2 text-[#46554C] bg-[#E3EBE5] rounded-lg cursor-pointer"
                         aria-label="Recommencer"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -553,7 +553,7 @@ export function VideosView({
                         type="button"
                         onClick={() => setVoiceOn((v) => !v)}
                         className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg cursor-pointer ${
-                          voiceOn ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"
+                          voiceOn ? "bg-[#E4EEE7] text-[#145937]" : "bg-[#E3EBE5] text-[#46554C]"
                         }`}
                       >
                         {voiceOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -564,7 +564,7 @@ export function VideosView({
                       <button
                         type="button"
                         onClick={handleDownloadTranscript}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2D3C33] bg-[#E3EBE5] hover:bg-[#D5DFD7] rounded-lg cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" /> Transcription .txt
                       </button>
@@ -572,7 +572,7 @@ export function VideosView({
                         type="button"
                         onClick={handleExportWebm}
                         disabled={exporting}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg disabled:opacity-60 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2D3C33] bg-[#E3EBE5] hover:bg-[#D5DFD7] rounded-lg disabled:opacity-60 cursor-pointer"
                       >
                         {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                         {exporting ? "Export…" : "Exporter .webm"}
@@ -581,8 +581,8 @@ export function VideosView({
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-                  <p className="text-xs font-medium text-slate-500">
+                <div className="lg:col-span-4 lg-subcard rounded-[22px] p-5 space-y-2">
+                  <p className="text-xs font-medium text-[#58675D]">
                     Storyboard ({script.scenes.length} scènes) · ~{script.totalDurationSec} s
                   </p>
                   {script.scenes.map((sc, idx) => (
@@ -595,27 +595,27 @@ export function VideosView({
                         setSceneProgress(0.25);
                       }}
                       className={`w-full text-left p-3 rounded-lg border cursor-pointer ${
-                        idx === sceneIdx ? "bg-blue-50 border-blue-200" : "bg-white border-slate-100 hover:bg-slate-50"
+                        idx === sceneIdx ? "bg-[#E4EEE7] border-[#B6CEC0]" : "bg-white border-white/55 hover:bg-white/48"
                       }`}
                     >
-                      <p className="text-[11px] text-slate-500 tabular-nums">
+                      <p className="text-[11px] text-[#58675D] tabular-nums">
                         {String(idx + 1).padStart(2, "0")} · {sc.kicker} · {sc.durationSec}s
                       </p>
-                      <p className="text-xs font-semibold text-slate-900 mt-0.5">{sc.title}</p>
+                      <p className="text-xs font-semibold text-[#16201A] mt-0.5">{sc.title}</p>
                     </button>
                   ))}
                 </div>
               </div>
 
               {script.postQuiz && script.postQuiz.length > 0 && (
-                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-                  <h3 className="text-sm font-semibold text-slate-900">
+                <div className="lg-subcard rounded-[22px] p-5 space-y-3">
+                  <h3 className="text-sm font-semibold text-[#16201A]">
                     Questions de révision après visionnage
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {script.postQuiz.map((pq, idx) => (
-                      <div key={idx} className="border border-slate-200 rounded-lg p-3.5 text-xs space-y-2">
-                        <p className="font-medium text-slate-900">{pq.question}</p>
+                      <div key={idx} className="border border-white/68 rounded-lg p-3.5 text-xs space-y-2">
+                        <p className="font-medium text-[#16201A]">{pq.question}</p>
                         {revealedQuiz[idx] ? (
                           <p className="text-emerald-900 bg-emerald-50 border border-emerald-200 rounded p-2">
                             {pq.answer}
@@ -624,7 +624,7 @@ export function VideosView({
                           <button
                             type="button"
                             onClick={() => setRevealedQuiz((p) => ({ ...p, [idx]: true }))}
-                            className="text-blue-700 font-medium hover:underline cursor-pointer"
+                            className="text-[#145937] font-medium hover:underline cursor-pointer"
                           >
                             Voir la réponse
                           </button>
@@ -641,19 +641,19 @@ export function VideosView({
         <div className="space-y-5">
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#6D7C72] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Ex : rétropropagation expliquée simplement YouTube"
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-lg"
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-white/68 rounded-lg"
               />
             </div>
             <button
               type="submit"
               disabled={searching}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg disabled:opacity-60 whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white rounded-full lg-btn-primary disabled:opacity-60 whitespace-nowrap cursor-pointer"
             >
               {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               {searching ? "Recherche…" : "Trouver des vidéos"}
@@ -668,31 +668,31 @@ export function VideosView({
 
           {videoSearch && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6">
-                <h3 className="text-base font-semibold text-slate-900 mb-3">
+              <div className="lg:col-span-7 lg-subcard rounded-[22px] p-6">
+                <h3 className="text-base font-semibold text-[#16201A] mb-3">
                   Sélection commentée pour « {videoSearch.query} »
                 </h3>
-                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                <div className="text-sm text-[#2D3C33] whitespace-pre-wrap leading-relaxed">
                   {videoSearch.summary}
                 </div>
               </div>
-              <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6">
-                <h3 className="text-base font-semibold text-slate-900 mb-4">
+              <div className="lg:col-span-5 lg-subcard rounded-[22px] p-6">
+                <h3 className="text-base font-semibold text-[#16201A] mb-4">
                   Liens vérifiés ({videoSearch.citations.length})
                 </h3>
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-white/45">
                   {videoSearch.citations.map((c, idx) => (
                     <li key={idx} className="py-3 first:pt-0 last:pb-0">
                       <a
                         href={c.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-start justify-between gap-3 text-sm text-blue-700 hover:underline"
+                        className="flex items-start justify-between gap-3 text-sm text-[#145937] hover:underline"
                       >
                         <span className="font-medium leading-snug">{c.title || c.url}</span>
                         <ExternalLink className="w-4 h-4 shrink-0 mt-0.5" />
                       </a>
-                      <p className="text-xs text-slate-400 truncate mt-0.5">{c.url}</p>
+                      <p className="text-xs text-[#6D7C72] truncate mt-0.5">{c.url}</p>
                     </li>
                   ))}
                 </ul>

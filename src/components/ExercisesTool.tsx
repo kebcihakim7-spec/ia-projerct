@@ -93,11 +93,11 @@ export function ExercisesTool({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <div className="lg-subcard rounded-[22px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Exercices personnalisés</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h3 className="text-base font-semibold text-[#16201A]">Exercices personnalisés</h3>
+            <p className="text-xs text-[#58675D] mt-0.5">
               Aide progressive : indice léger, indice guidé, puis correction détaillée · Périmètre : {scopeLabel}
             </p>
           </div>
@@ -107,7 +107,7 @@ export function ExercisesTool({
                 type="button"
                 onClick={handleSave}
                 disabled={savedNotice}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48 disabled:opacity-60"
               >
                 <Save className="w-3.5 h-3.5" />
                 {savedNotice ? "Sauvegardé" : "Enregistrer"}
@@ -117,7 +117,7 @@ export function ExercisesTool({
               type="button"
               onClick={handleGenerate}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               Générer
@@ -127,11 +127,11 @@ export function ExercisesTool({
 
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <label className="flex items-center gap-2">
-            <span className="font-medium text-slate-600">Type :</span>
+            <span className="font-medium text-[#46554C]">Type :</span>
             <select
               value={focus}
               onChange={(e) => setFocus(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
             >
               {FOCUS_OPTIONS.map((f) => (
                 <option key={f}>{f}</option>
@@ -139,11 +139,11 @@ export function ExercisesTool({
             </select>
           </label>
           <label className="flex items-center gap-2">
-            <span className="font-medium text-slate-600">Difficulté :</span>
+            <span className="font-medium text-[#46554C]">Difficulté :</span>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
             >
               <option>Facile</option>
               <option>Intermédiaire</option>
@@ -162,24 +162,24 @@ export function ExercisesTool({
 
       <div className="space-y-4">
         {exercises.map((ex, i) => (
-          <div key={ex.id || i} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div key={ex.id || i} className="lg-subcard rounded-[22px] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-sm font-semibold text-slate-900">
+              <h4 className="text-sm font-semibold text-[#16201A]">
                 {i + 1}. {ex.title}
               </h4>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[#58675D]">
                 {ex.type} · {ex.difficulty}
                 {ex.concept ? ` · ${ex.concept}` : ""}
               </span>
             </div>
 
-            <p className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">{ex.prompt}</p>
+            <p className="text-sm text-[#1E2B23] whitespace-pre-wrap leading-relaxed">{ex.prompt}</p>
 
             <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setOpenHint((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#9AB0A3] bg-[#E7ECE9] text-[#263C31] text-xs font-medium"
               >
                 <Lightbulb className="w-3.5 h-3.5" />
                 {openHint[ex.id] ? "Masquer l'indice léger" : "Indice léger"}
@@ -189,7 +189,7 @@ export function ExercisesTool({
                 <button
                   type="button"
                   onClick={() => setOpenGuided((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50 text-blue-900 text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#78A98E] bg-[#E4EEE7] text-[#0D3F27] text-xs font-medium"
                 >
                   {openGuided[ex.id] ? "Masquer l'indice guidé" : "Indice guidé"}
                 </button>
@@ -198,7 +198,7 @@ export function ExercisesTool({
               <button
                 type="button"
                 onClick={() => setOpenSolution((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-btn hover:bg-white/48 text-[#1E2B23] text-xs font-medium"
               >
                 {openSolution[ex.id] ? (
                   <>
@@ -213,26 +213,26 @@ export function ExercisesTool({
             </div>
 
             {openHint[ex.id] && (
-              <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950">
+              <div className="rounded-lg bg-[#E7ECE9]/70 border border-[#B9C8BF] px-3.5 py-2.5 text-xs text-[#223B2F]">
                 <strong>Indice léger :</strong> {ex.hint}
               </div>
             )}
 
             {openGuided[ex.id] && ex.guidedHint && (
-              <div className="rounded-lg bg-blue-50/70 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-950">
+              <div className="rounded-lg bg-[#E2ECE5]/70 border border-[#B6CEC0] px-3.5 py-2.5 text-xs text-[#0D3F27]">
                 <strong>Indice guidé :</strong> {ex.guidedHint}
               </div>
             )}
 
             {openSolution[ex.id] && (
-              <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-800">
-                <div className="font-semibold text-slate-900">Étapes de résolution</div>
+              <div className="rounded-lg bg-white/48 border border-white/68 p-4 space-y-2 text-xs text-[#1E2B23]">
+                <div className="font-semibold text-[#16201A]">Étapes de résolution</div>
                 <ol className="list-decimal pl-5 space-y-1">
                   {ex.solutionSteps.map((st, idx) => (
                     <li key={idx}>{st}</li>
                   ))}
                 </ol>
-                <div className="pt-2 border-t border-slate-200 text-emerald-900 font-medium">
+                <div className="pt-2 border-t border-white/68 text-emerald-900 font-medium">
                   Réponse finale : {ex.finalAnswer}
                 </div>
               </div>

@@ -21,8 +21,27 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("etudelab_theme");
+          var mode = saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = mode === "dark" || (mode === "system" && prefersDark);
+          document.documentElement.setAttribute("data-theme-mode", mode);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.setAttribute("data-theme", "dark");
+            document.documentElement.style.colorScheme = "dark";
+          } else {
+            document.documentElement.setAttribute("data-theme", "light");
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F4EFE6] text-[#231C15] antialiased selection:bg-[#1E7C4D]/20 selection:text-[#145334]">
+  <body class="bg-[#CFD6D9] dark:bg-[#0D1013] text-[#141A1B] dark:text-[#EDF0F1] antialiased selection:bg-[#145937]/20 dark:selection:bg-[#3EA872]/30 selection:text-[#0D3F27] dark:selection:text-[#EDF0F1]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

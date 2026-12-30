@@ -130,8 +130,18 @@ export function Lab3DView({
     const height = container.clientHeight || 560;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf2f4f7);
-    scene.fog = new THREE.Fog(0xf2f4f7, 16, 36);
+    const isDarkNow = () => document.documentElement.classList.contains("dark");
+    const applySceneTheme = () => {
+      const bgHex = isDarkNow() ? 0x0f1a14 : 0xf2f4f7;
+      scene.background = new THREE.Color(bgHex);
+      scene.fog = new THREE.Fog(bgHex, 16, 36);
+    };
+    applySceneTheme();
+    const themeObserver = new MutationObserver(applySceneTheme);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     const defaultCamPos = new THREE.Vector3(6.6, 5.1, 8.2);
@@ -352,6 +362,7 @@ export function Lab3DView({
       clearTimeout(frameId);
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      themeObserver.disconnect();
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       if (activeModel) activeModel.dispose();
       envTexture.dispose();
@@ -410,13 +421,13 @@ export function Lab3DView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-slate-500 mb-1">
+          <p className="text-xs font-medium text-[#58675D] mb-1">
             Laboratoire 3D interactif · {course.title}
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#16201A]">
             {sceneMeta.title || "Explorer le cours en 3D"}
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#58675D] mt-1">
             Visualisation pédagogique simplifiée — ne remplace pas un plan technique certifié.
           </p>
         </div>
@@ -425,7 +436,7 @@ export function Lab3DView({
           type="button"
           onClick={handleGenerateCourse3D}
           disabled={generating}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-full lg-btn-primary hover:bg-[#0B3520] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
         >
           {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
           <span>{aiScene ? "Régénérer le modèle 3D du cours" : "Générer le modèle 3D du cours"}</span>
@@ -441,7 +452,7 @@ export function Lab3DView({
       {/* Visibility toggles per component group */}
       {groupNames.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-600 font-medium">Composants affichés :</span>
+          <span className="text-[#46554C] font-medium">Composants affichés :</span>
           {groupNames.map((grp) => {
             const isHidden = hiddenGroups.includes(grp);
             return (
@@ -451,8 +462,8 @@ export function Lab3DView({
                 onClick={() => toggleGroup(grp)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition cursor-pointer ${
                   isHidden
-                    ? "border-slate-200 bg-slate-100 text-slate-400 line-through"
-                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                    ? "border-white/68 bg-[#E3EBE5] text-[#6D7C72] line-through"
+                    : "border-white/75 bg-white text-[#1E2B23] hover:bg-white/48"
                 }`}
               >
                 {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -463,10 +474,10 @@ export function Lab3DView({
         </div>
       )}
 
-      <div className="relative w-full h-[600px] rounded-xl overflow-hidden border border-slate-200 bg-[#F2F4F7]">
+      <div className="relative w-full h-[600px] rounded-xl overflow-hidden border border-white/68 bg-[#F2F4F7]">
         <div ref={canvasMountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
-        <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap items-center gap-3 px-3.5 py-2 rounded-lg bg-white/95 border border-slate-200 text-xs text-slate-700">
+        <div className="pointer-events-none absolute top-4 left-4 flex flex-wrap items-center gap-3 px-3.5 py-2 rounded-lg bg-white/95 border border-white/68 text-xs text-[#2D3C33]">
           {sceneMeta.legend.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.color }} />
@@ -476,23 +487,23 @@ export function Lab3DView({
         </div>
 
         {selectedPart && (
-          <div className="absolute top-4 right-4 max-w-xs p-4 rounded-xl bg-white/95 border border-slate-200 shadow-sm space-y-2.5">
+          <div className="absolute top-4 right-4 max-w-xs p-4 rounded-xl bg-white/95 border border-white/68 shadow-sm space-y-2.5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-slate-500">{selectedPart.group}</p>
-                <h3 className="text-sm font-semibold text-slate-900 mt-0.5">{selectedPart.label}</h3>
+                <p className="text-xs font-medium text-[#58675D]">{selectedPart.group}</p>
+                <h3 className="text-sm font-semibold text-[#16201A] mt-0.5">{selectedPart.label}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedPart(null)}
-                className="text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="text-xs text-[#58675D] hover:text-[#16201A] cursor-pointer"
               >
                 Fermer
               </button>
             </div>
-            <p className="text-xs leading-relaxed text-slate-600">{selectedPart.description}</p>
+            <p className="text-xs leading-relaxed text-[#46554C]">{selectedPart.description}</p>
             {selectedPart.formula && (
-              <div className="px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-200 font-mono text-xs text-slate-900">
+              <div className="px-2.5 py-1.5 rounded-md bg-white/48 border border-white/68 font-mono text-xs text-[#16201A]">
                 {selectedPart.formula}
               </div>
             )}
@@ -504,7 +515,7 @@ export function Lab3DView({
                     `Dans le cours "${course.title}", peux-tu m'expliquer simplement le rôle du composant "${selectedPart.label}" (${selectedPart.group}) ?`
                   )
                 }
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-medium cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full lg-btn-primary text-white text-xs font-medium cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 Poser une question au Professeur IA
@@ -520,22 +531,22 @@ export function Lab3DView({
           <button
             type="button"
             onClick={() => setDockOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-700 bg-white/95 border border-b-0 border-slate-200 rounded-t-lg hover:text-slate-900 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-[#2D3C33] bg-white/95 border border-b-0 border-white/68 rounded-t-lg hover:text-[#16201A] cursor-pointer"
           >
             {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
             <span>{dockOpen ? "Masquer les contrôles" : "Afficher les contrôles"}</span>
           </button>
 
           {dockOpen && (
-            <div className="w-full px-4 py-3 rounded-xl bg-white/95 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="w-full px-4 py-3 rounded-xl bg-white/95 border border-white/68 shadow-sm flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-1 p-1 bg-[#E3EBE5] rounded-lg">
                 {(["neural", "dna", "orbital"] as const).map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => switchMode(preset)}
                     className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
-                      mode === preset ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+                      mode === preset ? "bg-white text-[#16201A] shadow-xs" : "text-[#46554C] hover:text-[#16201A]"
                     }`}
                   >
                     {preset === "neural" ? "Neurones" : preset === "dna" ? "ADN" : "Orbite"}
@@ -546,7 +557,7 @@ export function Lab3DView({
                     type="button"
                     onClick={() => switchMode("course-ai")}
                     className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
-                      mode === "course-ai" ? "bg-blue-700 text-white" : "text-blue-700 hover:bg-white"
+                      mode === "course-ai" ? "bg-[#0F472B] text-white" : "text-[#145937] hover:bg-white"
                     }`}
                   >
                     Mon cours (IA)
@@ -554,7 +565,7 @@ export function Lab3DView({
                 )}
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-slate-700 whitespace-nowrap">
+              <label className="flex items-center gap-2 text-xs text-[#2D3C33] whitespace-nowrap">
                 <span>Vue éclatée :</span>
                 <input
                   type="range"
@@ -563,12 +574,12 @@ export function Lab3DView({
                   step={0.01}
                   value={exploded}
                   onChange={(e) => setExploded(Number(e.target.value))}
-                  className="w-24 accent-blue-700"
+                  className="w-24 accent-[#145937]"
                 />
                 <span className="font-mono tabular-nums w-8 text-right">{Math.round(exploded * 100)}%</span>
               </label>
 
-              <label className="flex items-center gap-2 text-xs text-slate-700 whitespace-nowrap">
+              <label className="flex items-center gap-2 text-xs text-[#2D3C33] whitespace-nowrap">
                 <span>Vitesse :</span>
                 <input
                   type="range"
@@ -577,7 +588,7 @@ export function Lab3DView({
                   step={0.1}
                   value={speed}
                   onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="w-20 accent-blue-700"
+                  className="w-20 accent-[#145937]"
                 />
                 <span className="font-mono tabular-nums w-8 text-right">{speed.toFixed(1)}×</span>
               </label>
@@ -586,7 +597,7 @@ export function Lab3DView({
                 <button
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#16201A] bg-[#E3EBE5] hover:bg-[#D5DFD7] rounded-lg whitespace-nowrap cursor-pointer"
                 >
                   {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   {playing ? "Pause" : "Lecture"}
@@ -595,7 +606,7 @@ export function Lab3DView({
                   type="button"
                   onClick={() => setAutoRotate((r) => !r)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap cursor-pointer ${
-                    autoRotate ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"
+                    autoRotate ? "bg-[#E4EEE7] text-[#145937]" : "bg-[#E3EBE5] text-[#46554C]"
                   }`}
                 >
                   Rotation
@@ -603,7 +614,7 @@ export function Lab3DView({
                 <button
                   type="button"
                   onClick={() => resetCamRef.current?.()}
-                  className="inline-flex items-center px-2.5 py-1.5 text-xs text-slate-600 hover:text-slate-900 bg-slate-100 rounded-lg cursor-pointer"
+                  className="inline-flex items-center px-2.5 py-1.5 text-xs text-[#46554C] hover:text-[#16201A] bg-[#E3EBE5] rounded-lg cursor-pointer"
                   aria-label="Réinitialiser la caméra"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />

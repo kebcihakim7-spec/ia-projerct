@@ -163,15 +163,15 @@ export function TransformTool({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <div className="lg-subcard rounded-[22px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-[#16201A]">
               Générateur de résumés, fiches et transformations
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Périmètre actif : <span className="font-medium text-slate-700">{scopeLabel}</span> · Mode :{" "}
-              <span className="font-medium text-slate-700">
+            <p className="text-xs text-[#58675D] mt-0.5">
+              Périmètre actif : <span className="font-medium text-[#2D3C33]">{scopeLabel}</span> · Mode :{" "}
+              <span className="font-medium text-[#2D3C33]">
                 {sourceMode === "course_only" ? "Strictement le cours" : "Cours + compléments"}
               </span>
             </p>
@@ -180,7 +180,7 @@ export function TransformTool({
             type="button"
             onClick={handleGenerate}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Générer
@@ -190,7 +190,7 @@ export function TransformTool({
         <div className="space-y-3">
           {FORMAT_GROUPS.map((grp) => (
             <div key={grp.group} className="space-y-1.5">
-              <div className="text-xs font-semibold text-slate-600">{grp.group}</div>
+              <div className="text-xs font-semibold text-[#46554C]">{grp.group}</div>
               <div className="flex flex-wrap gap-2">
                 {grp.items.map((item) => (
                   <button
@@ -199,8 +199,8 @@ export function TransformTool({
                     onClick={() => setFormat(item.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition ${
                       format === item.id
-                        ? "border-blue-600 bg-blue-50 text-blue-800 font-medium"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-[#145937] bg-[#E4EEE7] text-[#0F472B] font-medium"
+                        : "border-white/68 bg-white text-[#2D3C33] hover:bg-white/48"
                     }`}
                   >
                     {item.label}
@@ -213,14 +213,14 @@ export function TransformTool({
 
         {format === "translate" && (
           <div className="flex items-center gap-2 text-xs">
-            <label htmlFor="target-lang" className="font-medium text-slate-700">
+            <label htmlFor="target-lang" className="font-medium text-[#2D3C33]">
               Langue cible :
             </label>
             <input
               id="target-lang"
               value={targetLanguage}
               onChange={(e) => setTargetLanguage(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs w-48"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 text-xs w-48"
               placeholder="Ex. Anglais, Espagnol, Arabe…"
             />
           </div>
@@ -234,19 +234,19 @@ export function TransformTool({
       </div>
 
       {result && (
-        <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <article className="lg-subcard rounded-[22px] p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/68 pb-4">
             <div>
-              <div className="text-xs font-medium text-blue-700 mb-1">{result.formatLabel}</div>
-              <h4 className="text-xl font-bold text-slate-900">{result.heading}</h4>
-              <p className="text-sm text-slate-600 mt-1">{result.overview}</p>
+              <div className="text-xs font-medium text-[#145937] mb-1">{result.formatLabel}</div>
+              <h4 className="text-xl font-bold text-[#16201A]">{result.heading}</h4>
+              <p className="text-sm text-[#46554C] mt-1">{result.overview}</p>
             </div>
             <div className="flex flex-wrap gap-2 print:hidden">
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={saving || savedNotice}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48 disabled:opacity-60"
               >
                 <Save className="w-3.5 h-3.5" />
                 {savedNotice ? "Sauvegardé" : saving ? "Sauvegarde…" : "Enregistrer"}
@@ -254,7 +254,7 @@ export function TransformTool({
               <button
                 type="button"
                 onClick={exportMarkdown}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
               >
                 <Download className="w-3.5 h-3.5" />
                 Markdown
@@ -262,7 +262,7 @@ export function TransformTool({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Imprimer / PDF
@@ -272,9 +272,9 @@ export function TransformTool({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {result.sections.map((sec, idx) => (
-              <div key={idx} className="border border-slate-200 rounded-lg p-4 bg-slate-50/50 space-y-2">
-                <h5 className="text-sm font-semibold text-slate-900">{sec.title}</h5>
-                <ul className="list-disc pl-4 space-y-1 text-sm text-slate-700">
+              <div key={idx} className="border border-white/68 rounded-lg p-4 bg-white/45 space-y-2">
+                <h5 className="text-sm font-semibold text-[#16201A]">{sec.title}</h5>
+                <ul className="list-disc pl-4 space-y-1 text-sm text-[#2D3C33]">
                   {sec.points.map((pt, i) => (
                     <li key={i}>{pt}</li>
                   ))}
@@ -285,22 +285,22 @@ export function TransformTool({
 
           {result.highlights.length > 0 && (
             <div className="space-y-2">
-              <h5 className="text-sm font-semibold text-slate-900">Repères & éléments clés</h5>
-              <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              <h5 className="text-sm font-semibold text-[#16201A]">Repères & éléments clés</h5>
+              <div className="overflow-x-auto border border-white/68 rounded-lg">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                  <thead className="bg-white/48 border-b border-white/68 text-xs text-[#46554C]">
                     <tr>
                       <th className="px-3 py-2 font-medium">Élément</th>
                       <th className="px-3 py-2 font-medium">Valeur / Définition</th>
                       <th className="px-3 py-2 font-medium">Précision</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-white/45">
                     {result.highlights.map((h, i) => (
                       <tr key={i}>
-                        <td className="px-3 py-2 font-medium text-slate-900">{h.label}</td>
-                        <td className="px-3 py-2 text-slate-700">{h.value}</td>
-                        <td className="px-3 py-2 text-slate-500 text-xs">{h.note}</td>
+                        <td className="px-3 py-2 font-medium text-[#16201A]">{h.label}</td>
+                        <td className="px-3 py-2 text-[#2D3C33]">{h.value}</td>
+                        <td className="px-3 py-2 text-[#58675D] text-xs">{h.note}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -310,7 +310,7 @@ export function TransformTool({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3.5 text-xs text-blue-950 space-y-1">
+            <div className="rounded-lg border border-[#B6CEC0] bg-[#E2ECE5]/60 p-3.5 text-xs text-[#0D3F27] space-y-1">
               <div className="font-semibold inline-flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" />
                 Ancrage dans ton cours
@@ -318,7 +318,7 @@ export function TransformTool({
               <p className="leading-relaxed">{result.courseBasedNotes || "Basé sur le périmètre sélectionné."}</p>
             </div>
             {result.generalComplements.length > 0 && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700 space-y-1">
+              <div className="rounded-full liquid-glass-btn/48 p-3.5 text-xs text-[#2D3C33] space-y-1">
                 <div className="font-semibold inline-flex items-center gap-1.5">
                   <Compass className="w-3.5 h-3.5" />
                   Compléments généraux

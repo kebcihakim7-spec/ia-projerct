@@ -223,11 +223,11 @@ export function QuizTool({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <div className="lg-subcard rounded-[22px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Quiz & évaluation multi-format</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h3 className="text-base font-semibold text-[#16201A]">Quiz & évaluation multi-format</h3>
+            <p className="text-xs text-[#58675D] mt-0.5">
               Périmètre : {scopeLabel}
               {weakConcepts.length > 0 ? ` · ${weakConcepts.length} notion(s) faible(s) détectée(s)` : ""}
             </p>
@@ -236,7 +236,7 @@ export function QuizTool({
             type="button"
             onClick={handleGenerate}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Générer le quiz
@@ -251,23 +251,23 @@ export function QuizTool({
               onClick={() => setTrainingMode(m.id)}
               className={`text-left p-2.5 rounded-lg border text-xs transition ${
                 trainingMode === m.id
-                  ? "border-blue-600 bg-blue-50 text-blue-950"
-                  : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                  ? "border-[#145937] bg-[#E4EEE7] text-[#0D3F27]"
+                  : "border-white/68 hover:bg-white/48 text-[#2D3C33]"
               }`}
             >
               <div className="font-semibold">{m.label}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{m.desc}</div>
+              <div className="text-[11px] text-[#58675D] mt-0.5 leading-snug">{m.desc}</div>
             </button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <label className="flex items-center gap-2">
-            <span className="text-slate-600 font-medium">Format :</span>
+            <span className="text-[#46554C] font-medium">Format :</span>
             <select
               value={questionFormat}
               onChange={(e) => setQuestionFormat(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
             >
               <option value="mixed">Mixte</option>
               <option value="qcm">QCM uniquement</option>
@@ -277,11 +277,11 @@ export function QuizTool({
             </select>
           </label>
           <label className="flex items-center gap-2">
-            <span className="text-slate-600 font-medium">Difficulté :</span>
+            <span className="text-[#46554C] font-medium">Difficulté :</span>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
             >
               <option>Facile</option>
               <option>Intermédiaire</option>
@@ -291,11 +291,11 @@ export function QuizTool({
           </label>
           {trainingMode !== "quick" && (
             <label className="flex items-center gap-2">
-              <span className="text-slate-600 font-medium">Questions :</span>
+              <span className="text-[#46554C] font-medium">Questions :</span>
               <select
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
-                className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
               >
                 <option value={3}>3</option>
                 <option value={5}>5</option>
@@ -315,16 +315,16 @@ export function QuizTool({
 
       {questions.length > 0 && (
         <div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="lg-subcard rounded-[22px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-4 text-sm tabular-nums">
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-[#16201A]">
                 Score : {submittedExam || trainingMode === "learning" ? `${score.correct}/${score.total}` : "En attente"}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[#58675D]">
                 Répondu : {score.answered}/{score.total}
               </span>
               {trainingMode === "exam" && secondsLeft > 0 && !submittedExam && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2D4639] bg-[#E7ECE9] px-2.5 py-1 rounded-md">
                   <Clock className="w-3.5 h-3.5" />
                   {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
                 </span>
@@ -344,7 +344,7 @@ export function QuizTool({
                 type="button"
                 onClick={handleSaveResult}
                 disabled={savedNotice}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48 disabled:opacity-60"
               >
                 <Save className="w-3.5 h-3.5" />
                 {savedNotice ? "Sauvegardé" : "Enregistrer"}
@@ -352,7 +352,7 @@ export function QuizTool({
               <button
                 type="button"
                 onClick={handleGenerate}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Nouveau
@@ -366,18 +366,18 @@ export function QuizTool({
             const grade = openGrades[q.id];
 
             return (
-              <div key={q.id} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-semibold text-blue-700">
+              <div key={q.id} className="lg-subcard rounded-[22px] p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#58675D]">
+                  <span className="font-semibold text-[#145937]">
                     Question {idx + 1} · {q.kind === "true_false" ? "Vrai/Faux" : q.kind === "short_answer" ? "Réponse courte" : q.kind === "ordering" ? "Ordre" : "QCM"}
                   </span>
                   <span>
-                    Notion : <strong className="text-slate-700">{q.concept}</strong>
+                    Notion : <strong className="text-[#2D3C33]">{q.concept}</strong>
                     {q.sourceRef ? ` · ${q.sourceRef}` : ""}
                   </span>
                 </div>
 
-                <p className="text-sm font-medium text-slate-900">{q.question}</p>
+                <p className="text-sm font-medium text-[#16201A]">{q.question}</p>
 
                 {q.kind === "short_answer" ? (
                   <div className="space-y-2">
@@ -386,13 +386,13 @@ export function QuizTool({
                       onChange={(e) => setOpenTexts((prev) => ({ ...prev, [q.id]: e.target.value }))}
                       rows={3}
                       placeholder="Rédige ta réponse en quelques phrases…"
-                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      className="w-full border border-white/75 rounded-lg px-3 py-2 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => handleGradeOpen(q)}
                       disabled={gradingId === q.id || !(openTexts[q.id] || "").trim()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#132018] hover:bg-[#1C2C22] disabled:opacity-50 text-white text-xs font-medium"
                     >
                       {gradingId === q.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Faire corriger par l'IA
@@ -402,7 +402,7 @@ export function QuizTool({
                         className={`rounded-lg border p-3 text-xs space-y-1 ${
                           grade.isCorrect
                             ? "bg-emerald-50 border-emerald-200 text-emerald-950"
-                            : "bg-amber-50 border-amber-200 text-amber-950"
+                            : "bg-[#E7ECE9] border-[#B9C8BF] text-[#223B2F]"
                         }`}
                       >
                         <div className="font-semibold">
@@ -410,7 +410,7 @@ export function QuizTool({
                         </div>
                         <p>{grade.feedback}</p>
                         {q.expectedAnswer && (
-                          <p className="text-slate-700">
+                          <p className="text-[#2D3C33]">
                             <strong>Attendu :</strong> {q.expectedAnswer}
                           </p>
                         )}
@@ -422,12 +422,12 @@ export function QuizTool({
                     {q.options.map((opt, optIdx) => {
                       const isChosen = chosen === optIdx;
                       const isRight = q.correctIndex === optIdx;
-                      let cls = "border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
+                      let cls = "border-white/68 bg-white hover:bg-white/48 text-[#1E2B23]";
                       if (showFeedback) {
                         if (isRight) cls = "border-emerald-500 bg-emerald-50 text-emerald-950";
                         else if (isChosen && !isRight) cls = "border-red-500 bg-red-50 text-red-950";
                       } else if (isChosen) {
-                        cls = "border-blue-600 bg-blue-50 text-blue-950";
+                        cls = "border-[#145937] bg-[#E4EEE7] text-[#0D3F27]";
                       }
                       return (
                         <button
@@ -446,8 +446,8 @@ export function QuizTool({
                 )}
 
                 {showFeedback && q.kind !== "short_answer" && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
-                    <span className="font-semibold text-slate-900">Explication : </span>
+                  <div className="rounded-lg bg-white/48 border border-white/68 p-3 text-xs text-[#2D3C33]">
+                    <span className="font-semibold text-[#16201A]">Explication : </span>
                     {q.explanation}
                   </div>
                 )}

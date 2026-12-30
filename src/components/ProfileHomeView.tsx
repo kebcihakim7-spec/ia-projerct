@@ -3,21 +3,32 @@ import {
   Archive,
   ArrowRight,
   BookOpen,
+  Compass,
   Copy,
+  FlaskConical,
+  Globe2,
+  GraduationCap,
+  Layers,
   Loader2,
   LogOut,
+  Pencil,
   Plus,
   RotateCcw,
   Trash2,
+  UserPlus,
   X,
 } from "lucide-react";
-import heroDeskImg from "../assets/images/hero_study_workspace_1798485701285.jpg";
+import homeHeroLight from "../assets/images/home_profiles_glass_light_1798657815768.jpg";
+import homeHeroDark from "../assets/images/home_profiles_glass_dark_matched_1798658429292.jpg";
+import { useTheme } from "../hooks/useTheme";
 import type { StudyProfile } from "../types";
 import { EtudeLabMark } from "./EtudeLabMark";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface ProfileHomeViewProps {
   userDisplayName: string;
   userEmail: string;
+  userPhotoURL?: string;
   profiles: StudyProfile[];
   onEnterProfile: (profileId: string) => void;
   onCreateProfile: (
@@ -31,14 +42,7 @@ interface ProfileHomeViewProps {
   onSignOut: () => void;
 }
 
-const SPINE_PALETTES = [
-  { band: "#1E5C3E", soft: "#E6F2EA", ink: "#174B32" }, // Forest Emerald
-  { band: "#6E2C2C", soft: "#F6EAE8", ink: "#5A2121" }, // Oxblood Leather
-  { band: "#8A5328", soft: "#F7EEE5", ink: "#6E3F1C" }, // Aged Cognac
-  { band: "#2E4159", soft: "#E9EEF4", ink: "#223246" }, // Library Slate
-  { band: "#4F6B43", soft: "#ECF2E8", ink: "#3A5230" }, // Botanical Moss
-  { band: "#5A394C", soft: "#F3ECF0", ink: "#472B3B" }, // Plum Binding
-];
+const PROFILE_ICONS = [GraduationCap, Compass, FlaskConical, Globe2, Layers, BookOpen];
 
 const EMPTY_FORM = {
   name: "",
@@ -55,16 +59,50 @@ const EMPTY_FORM = {
   subjectsText: "",
 };
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "E";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
+function UserAvatar({
+  photoURL,
+  displayName,
+  email,
+}: {
+  photoURL?: string;
+  displayName: string;
+  email: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const fallback = (displayName.trim() || email.trim() || "E")
+    .split(/[\s.@]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+
+  if (photoURL && !failed) {
+    return (
+      <img
+        src={photoURL}
+        alt={displayName || email}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="w-8 h-8 rounded-full object-cover border border-white/80 dark:border-white/20 shadow-xs shrink-0"
+      />
+    );
+  }
+
+  return (
+    <div
+      className="w-8 h-8 rounded-full bg-gradient-to-b from-[#17623D] to-[#0E4228] text-white text-[11px] font-semibold flex items-center justify-center shrink-0 border border-white/40 shadow-xs"
+      aria-hidden="true"
+    >
+      {fallback || "E"}
+    </div>
+  );
 }
 
 export function ProfileHomeView({
   userDisplayName,
   userEmail,
+  userPhotoURL,
   profiles,
   onEnterProfile,
   onCreateProfile,
@@ -72,7 +110,9 @@ export function ProfileHomeView({
   onDeleteProfile,
   onSignOut,
 }: ProfileHomeViewProps) {
+  const { isDark } = useTheme();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -83,6 +123,33 @@ export function ProfileHomeView({
   const archivedCount = profiles.filter((p) => p.archived).length;
   const firstName = userDisplayName.trim().split(/\s+/)[0] || userEmail.split("@")[0];
 
+  const openCreateModal = () => {
+    setEditingProfileId(null);
+    setForm(EMPTY_FORM);
+    setError(null);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (p: StudyProfile) => {
+    setEditingProfileId(p.id);
+    setForm({
+      name: p.name,
+      studyLevel: p.studyLevel,
+      specialty: p.specialty,
+      institution: p.institution || "",
+      language: p.language,
+      pedagogicalLevel: p.pedagogicalLevel,
+      learningStyle: p.learningStyle,
+      depth: p.depth,
+      helpLevel: p.helpLevel,
+      rhythm: p.rhythm,
+      goals: p.goals || "",
+      subjectsText: (p.subjects || []).join(", "),
+    });
+    setError(null);
+    setModalOpen(true);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
@@ -91,30 +158,50 @@ export function ProfileHomeView({
     }
     setSaving(true);
     setError(null);
+    const parsedSubjects = form.subjectsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     try {
-      await onCreateProfile({
-        name: form.name.trim(),
-        studyLevel: form.studyLevel,
-        specialty: form.specialty.trim() || "Général",
-        institution: form.institution.trim(),
-        language: form.language,
-        pedagogicalLevel: form.pedagogicalLevel,
-        learningStyle: form.learningStyle,
-        depth: form.depth,
-        helpLevel: form.helpLevel,
-        rhythm: form.rhythm,
-        goals: form.goals.trim(),
-        archived: false,
-        isDefault: profiles.length === 0,
-        subjects: form.subjectsText
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      });
+      if (editingProfileId) {
+        await onUpdateProfile(editingProfileId, {
+          name: form.name.trim(),
+          studyLevel: form.studyLevel,
+          specialty: form.specialty.trim() || "Général",
+          institution: form.institution.trim(),
+          language: form.language,
+          pedagogicalLevel: form.pedagogicalLevel,
+          learningStyle: form.learningStyle,
+          depth: form.depth,
+          helpLevel: form.helpLevel,
+          rhythm: form.rhythm,
+          goals: form.goals.trim(),
+          subjects: parsedSubjects,
+        });
+      } else {
+        await onCreateProfile({
+          name: form.name.trim(),
+          studyLevel: form.studyLevel,
+          specialty: form.specialty.trim() || "Général",
+          institution: form.institution.trim(),
+          language: form.language,
+          pedagogicalLevel: form.pedagogicalLevel,
+          learningStyle: form.learningStyle,
+          depth: form.depth,
+          helpLevel: form.helpLevel,
+          rhythm: form.rhythm,
+          goals: form.goals.trim(),
+          archived: false,
+          isDefault: profiles.length === 0,
+          subjects: parsedSubjects,
+        });
+      }
       setForm(EMPTY_FORM);
+      setEditingProfileId(null);
       setModalOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Impossible de créer le profil.");
+      setError(err instanceof Error ? err.message : "Impossible d'enregistrer le profil.");
     } finally {
       setSaving(false);
     }
@@ -140,64 +227,88 @@ export function ProfileHomeView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F4EFE6] text-[#231C15] flex flex-col">
-      {/* Minimal serene header — zero horizontal tab clutter */}
-      <header className="w-full max-w-[1240px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
-        <div className="inline-flex items-center gap-2.5">
-          <EtudeLabMark className="w-8 h-7" />
-          <span className="font-display text-xl font-bold tracking-tight text-[#231C15]">
-            Étude Lab
-          </span>
-        </div>
+    <div className="etudelab-canvas relative min-h-screen text-[#161B1A] dark:text-[#EDF0F1] flex flex-col">
+      <div
+        aria-hidden="true"
+        className="etudelab-canvas-grid pointer-events-none fixed inset-0 z-0 opacity-75"
+      />
 
-        <div className="flex items-center gap-4 text-xs">
-          <span className="hidden sm:inline text-[#635748] truncate max-w-[240px]">
-            {userEmail}
-          </span>
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[#635748] hover:text-[#9E2A2B] hover:bg-[#EAE2D3] transition cursor-pointer whitespace-nowrap"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Déconnexion</span>
-          </button>
+      {/* Minimal serene floating Liquid Glass header with account avatar */}
+      <header className="relative z-10 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pt-5 pb-3">
+        <div className="lg-panel rounded-full px-5 h-16 flex items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-white/75 dark:bg-white/10 border border-white/85 dark:border-white/15 flex items-center justify-center shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)]">
+              <EtudeLabMark className="w-6 h-5" />
+            </div>
+            <span className="text-[18px] font-semibold tracking-tight text-[#161B1A] dark:text-[#EDF0F1]">
+              ÉtudeLab
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 sm:gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <UserAvatar
+                photoURL={userPhotoURL}
+                displayName={userDisplayName}
+                email={userEmail}
+              />
+              <span className="hidden sm:inline text-[#4B5950] dark:text-[#9CA8A6] truncate max-w-[200px]">
+                {userEmail}
+              </span>
+            </div>
+            <ThemeToggle variant="pill" />
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[#2D3C33] dark:text-[#DCE2E1] hover:text-[#8E2424] transition cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Déconnexion</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pb-16 pt-2 space-y-10 animate-soft-reveal">
-        {/* Warm editorial welcome banner */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#DDD3C2] bg-[#2B241C] min-h-[250px] flex items-end shadow-[0_14px_40px_rgba(35,28,21,0.1)]">
+      <main className="relative z-10 flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pb-16 pt-4 space-y-8 animate-soft-reveal">
+        {/* New architectural-glass editorial hero banner */}
+        <section className="relative overflow-hidden rounded-[32px] border border-white/65 dark:border-white/12 bg-[#CBD3D7] dark:bg-[#0B0F12] min-h-[225px] flex items-end shadow-[0_20px_54px_rgba(15,23,28,0.16)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
           <img
-            src={heroDeskImg}
-            alt="Bureau en bois ensoleillé donnant sur un jardin verdoyant"
+            src={homeHeroLight}
+            alt="Portails en verre dépoli et astrolabe argenté minimaliste"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-[78%_center] pointer-events-none contrast-[1.06] brightness-[0.91] saturate-[1.06]"
           />
+          {isDark && (
+            <img
+              key="home-hero-dark-glow"
+              src={homeHeroDark}
+              alt="Portails en verre illuminés et astrolabe nocturne minimaliste"
+              referrerPolicy="no-referrer"
+              className="animate-dark-ignite absolute inset-0 w-full h-full object-cover object-[78%_center] pointer-events-none"
+            />
+          )}
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#1F1811]/90 via-[#1F1811]/70 to-[#1F1811]/30"
+            className="absolute inset-0 bg-gradient-to-r from-[#C8D0D4]/76 via-[#CFD6D9]/28 to-transparent dark:from-[#0B0F12]/86 dark:via-[#0B0F12]/38 dark:to-transparent pointer-events-none"
             aria-hidden="true"
           />
-          <div className="relative z-10 w-full p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2.5 max-w-xl">
-              <p className="text-xs font-medium text-[#D8E9DC] tracking-wide">
+
+          <div className="relative z-10 w-full p-7 sm:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <p className="text-xs font-medium text-[#145937] dark:text-[#6EE7B7] tracking-wide">
                 Bonjour{firstName ? `, ${firstName}` : ""}
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-tight text-[#FFFDF8]">
+              <h1 className="font-display text-2xl sm:text-4xl font-semibold leading-tight text-[#161B1A] dark:text-[#F4F7F6]">
                 Quel espace d’étude ouvrez-vous aujourd’hui ?
               </h1>
-              <p className="text-sm text-[#EFE7D5]/90 leading-relaxed">
+              <p className="text-sm text-[#495351] dark:text-[#C5CFD2] leading-relaxed">
                 Chaque profil garde ses propres cours, notes personnelles, quiz, professeur IA et suivi de progression dans un espace totalement séparé.
               </p>
             </div>
 
             <button
               type="button"
-              onClick={() => {
-                setError(null);
-                setModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-b from-[#2A9860] to-[#1E7C4D] hover:from-[#258B57] hover:to-[#186840] text-white text-sm font-semibold shadow-[0_8px_22px_rgba(30,124,77,0.36)] transition cursor-pointer shrink-0 whitespace-nowrap"
+              onClick={openCreateModal}
+              className="lg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Nouveau profil</span>
@@ -205,221 +316,218 @@ export function ProfileHomeView({
           </div>
         </section>
 
-        {/* Profiles grid */}
-        <section className="space-y-5">
+        {/* Compact Liquid Glass Profiles Grid */}
+        <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl font-semibold text-[#231C15]">
+            <div className="flex items-baseline gap-3">
+              <h2 className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#EDF0F1]">
                 Vos profils d’étude
               </h2>
-              <p className="text-xs text-[#635748] mt-0.5 tabular-nums">
+              <span className="text-xs text-[#5B6563] dark:text-[#98A4A8] tabular-nums">
                 {profiles.filter((p) => !p.archived).length} actif{profiles.filter((p) => !p.archived).length > 1 ? "s" : ""}
                 {archivedCount > 0 && ` · ${archivedCount} archivé${archivedCount > 1 ? "s" : ""}`}
-              </p>
+              </span>
             </div>
 
             {archivedCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowArchived((s) => !s)}
-                className="text-xs font-medium text-[#635748] hover:text-[#231C15] underline underline-offset-4 cursor-pointer"
-              >
-                {showArchived ? "Masquer les archivés" : `Voir les archivés (${archivedCount})`}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowArchived((s) => !s)}
+                  className="text-xs font-medium text-[#4F5957] dark:text-[#A4B0B3] hover:text-[#161B1A] dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {showArchived ? "Masquer les archivés" : `Voir les archivés (${archivedCount})`}
+                </button>
+              </div>
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {visibleProfiles.map((profile, idx) => {
-              const palette = SPINE_PALETTES[idx % SPINE_PALETTES.length];
+              const Icon = PROFILE_ICONS[idx % PROFILE_ICONS.length];
               return (
                 <article
                   key={profile.id}
-                  className={`group bg-[#FFFDF8] border border-[#DDD3C2] hover:border-[#BEB09A] rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-[0_4px_16px_rgba(35,28,21,0.05)] hover:shadow-[0_12px_30px_rgba(35,28,21,0.09)] ${
-                    profile.archived ? "opacity-75" : ""
+                  className={`group lg-panel rounded-[22px] p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 ${
+                    profile.archived ? "opacity-70" : ""
                   }`}
                 >
-                  {/* Tactile book-binding top color band */}
-                  <div
-                    className="h-2 w-full"
-                    style={{ backgroundColor: palette.band }}
-                    aria-hidden="true"
-                  />
-
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                    <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center font-display text-base font-bold shrink-0"
-                          style={{
-                            backgroundColor: palette.soft,
-                            color: palette.ink,
-                          }}
-                        >
-                          {getInitials(profile.name)}
-                        </div>
-                        <div className="text-[11px] text-[#8A7D6C] text-right">
-                          {profile.isDefault && <span>Principal</span>}
-                          {profile.isDefault && profile.archived && <span> · </span>}
-                          {profile.archived && <span>Archivé</span>}
-                        </div>
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="w-9 h-9 rounded-full bg-white/75 dark:bg-white/10 border border-white/85 dark:border-white/15 flex items-center justify-center text-[#145937] dark:text-[#6EE7B7] shadow-xs">
+                        <Icon className="w-4 h-4" />
                       </div>
-
-                      <div className="space-y-1">
-                        <h3 className="font-display text-xl font-semibold text-[#231C15] leading-snug">
-                          {profile.name}
-                        </h3>
-                        <p className="text-xs text-[#635748]">
-                          {profile.specialty}
-                          <span aria-hidden="true"> · </span>
-                          {profile.studyLevel}
-                        </p>
+                      <div className="flex items-center gap-1">
+                        {profile.isDefault && (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#145937]/10 dark:bg-[#34D399]/15 text-[#145937] dark:text-[#6EE7B7]">
+                            Principal
+                          </span>
+                        )}
+                        {profile.archived && (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/6 dark:bg-white/10 text-[#5B6563] dark:text-[#A8B3B6]">
+                            Archivé
+                          </span>
+                        )}
                       </div>
-
-                      {profile.subjects && profile.subjects.length > 0 && (
-                        <p className="text-xs text-[#8A7D6C] leading-relaxed line-clamp-2">
-                          {profile.subjects.join(" · ")}
-                        </p>
-                      )}
-
-                      {profile.goals && (
-                        <p className="text-xs italic text-[#635748] line-clamp-2 border-t border-[#EFE8DC] pt-3">
-                          « {profile.goals} »
-                        </p>
-                      )}
                     </div>
 
-                    <div className="space-y-3 pt-2">
+                    <div className="space-y-0.5">
+                      <h3 className="font-display text-[16px] font-semibold text-[#161B1A] dark:text-[#F1F4F4] leading-snug truncate">
+                        {profile.name}
+                      </h3>
+                      <p className="text-[11px] text-[#56615E] dark:text-[#9CA8AB] truncate">
+                        {profile.specialty} · {profile.studyLevel}
+                      </p>
+                    </div>
+
+                    {profile.subjects && profile.subjects.length > 0 && (
+                      <p className="text-[11px] text-[#4A5552] dark:text-[#B3BEC1] leading-relaxed line-clamp-2">
+                        {profile.subjects.join(" · ")}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onEnterProfile(profile.id)}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition cursor-pointer"
-                        style={{ backgroundColor: palette.band }}
+                        className="flex-1 lg-btn-primary inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-white cursor-pointer"
                       >
-                        <BookOpen className="w-4 h-4" />
-                        <span>Ouvrir cet espace</span>
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                        <span>Ouvrir</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(profile)}
+                        title="Modifier ce profil"
+                        aria-label={`Modifier ${profile.name}`}
+                        className="liquid-glass-btn w-8 h-8 rounded-full inline-flex items-center justify-center text-[#3D4745] dark:text-[#CAD4D6] hover:text-[#145937] dark:hover:text-[#6EE7B7] cursor-pointer shrink-0"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
 
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#8A7D6C] pt-1">
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => handleDuplicate(profile)}
-                            className="inline-flex items-center gap-1 hover:text-[#231C15] cursor-pointer"
-                          >
-                            <Copy className="w-3 h-3" />
-                            <span>Dupliquer</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateProfile(profile.id, { archived: !profile.archived })
-                            }
-                            className="inline-flex items-center gap-1 hover:text-[#231C15] cursor-pointer"
-                          >
-                            {profile.archived ? (
-                              <>
-                                <RotateCcw className="w-3 h-3" />
-                                <span>Restaurer</span>
-                              </>
-                            ) : (
-                              <>
-                                <Archive className="w-3 h-3" />
-                                <span>Archiver</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        {profiles.length > 1 &&
-                          (confirmDeleteId === profile.id ? (
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="hover:text-[#231C15] cursor-pointer"
-                              >
-                                Non
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setConfirmDeleteId(null);
-                                  onDeleteProfile(profile.id);
-                                }}
-                                className="font-semibold text-[#A82C2C] hover:underline cursor-pointer"
-                              >
-                                Supprimer
-                              </button>
-                            </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#606B68] dark:text-[#909DA0] px-1">
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDuplicate(profile)}
+                          className="inline-flex items-center gap-1 hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          <span>Dupliquer</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateProfile(profile.id, { archived: !profile.archived })
+                          }
+                          className="inline-flex items-center gap-1 hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
+                        >
+                          {profile.archived ? (
+                            <>
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Restaurer</span>
+                            </>
                           ) : (
+                            <>
+                              <Archive className="w-3 h-3" />
+                              <span>Archiver</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {profiles.length > 1 &&
+                        (confirmDeleteId === profile.id ? (
+                          <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => setConfirmDeleteId(profile.id)}
-                              className="p-1 hover:text-[#A82C2C] transition cursor-pointer"
-                              aria-label={`Supprimer ${profile.name}`}
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              Non
                             </button>
-                          ))}
-                      </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmDeleteId(null);
+                                onDeleteProfile(profile.id);
+                              }}
+                              className="font-semibold text-[#A82C2C] dark:text-[#F3A1A1] hover:underline cursor-pointer"
+                            >
+                              Oui
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(profile.id)}
+                            className="p-0.5 hover:text-[#A82C2C] dark:hover:text-[#F3A1A1] transition cursor-pointer"
+                            aria-label={`Supprimer ${profile.name}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        ))}
                     </div>
                   </div>
                 </article>
               );
             })}
 
-            {/* Inviting "+ Créer un profil" card */}
             <button
               type="button"
-              onClick={() => {
-                setError(null);
-                setModalOpen(true);
-              }}
-              className="min-h-[260px] rounded-2xl border-2 border-dashed border-[#D1C4AE] hover:border-[#1E7C4D] bg-[#FAF6EE]/60 hover:bg-[#FFFDF8] p-8 flex flex-col items-center justify-center text-center gap-3 transition-all group cursor-pointer"
+              onClick={openCreateModal}
+              aria-label="Créer un nouveau profil d’étude"
+              className="group lg-panel h-full min-h-[196px] rounded-[22px] p-5 flex flex-col items-center justify-center gap-3 text-center transition-all hover:-translate-y-0.5 cursor-pointer"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#E8F3EC] text-[#1E7C4D] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Plus className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-full bg-white/75 dark:bg-white/10 border border-white/85 dark:border-white/15 flex items-center justify-center text-[#145937] dark:text-[#6EE7B7] shadow-xs transition-transform group-hover:scale-105">
+                <UserPlus className="w-5 h-5" />
               </div>
-              <div className="space-y-1">
-                <p className="font-display text-lg font-semibold text-[#231C15]">
-                  Créer un nouveau profil
-                </p>
-                <p className="text-xs text-[#635748] max-w-[240px]">
-                  Séparez une autre formation, une langue, un concours ou une matière personnelle.
-                </p>
+              <div className="space-y-0.5">
+                <span className="block font-display text-[15px] font-semibold text-[#161B1A] dark:text-[#F1F4F4]">
+                  Nouveau profil
+                </span>
+                <span className="block text-[11px] text-[#56615E] dark:text-[#9CA8AB]">
+                  Créer un espace d’étude
+                </span>
               </div>
             </button>
           </div>
         </section>
       </main>
 
-      {/* Clean Create Profile Modal */}
+      {/* Clean Create / Edit Profile Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1811]/55 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0D1114]/55 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="create-profile-title"
+          aria-labelledby="profile-modal-title"
         >
-          <div className="w-full max-w-xl bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl shadow-[0_24px_60px_rgba(24,18,12,0.28)] overflow-hidden animate-portal-bloom">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#ECE4D6]">
+          <div className="w-full max-w-xl lg-panel rounded-[28px] shadow-[0_24px_60px_rgba(12,16,20,0.32)] overflow-hidden animate-portal-bloom">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-black/8 dark:border-white/10">
               <div>
                 <h2
-                  id="create-profile-title"
-                  className="font-display text-lg font-semibold text-[#231C15]"
+                  id="profile-modal-title"
+                  className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#F1F4F4]"
                 >
-                  Créer un espace d’étude
+                  {editingProfileId ? "Modifier le profil" : "Créer un espace d’étude"}
                 </h2>
-                <p className="text-xs text-[#635748]">
-                  Il aura sa propre bibliothèque et ses propres réglages IA.
+                <p className="text-xs text-[#55605D] dark:text-[#9CA8AB]">
+                  {editingProfileId
+                    ? "Mettez à jour vos matières, votre niveau ou vos objectifs."
+                    : "Il aura sa propre bibliothèque et ses propres réglages IA."}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#635748] hover:bg-[#EFE8DC] hover:text-[#231C15] cursor-pointer"
+                onClick={() => {
+                  setModalOpen(false);
+                  setEditingProfileId(null);
+                }}
+                className="p-1.5 rounded-full text-[#4B5950] dark:text-[#A8B3B6] hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer"
                 aria-label="Fermer"
               >
                 <X className="w-4 h-4" />
@@ -434,33 +542,33 @@ export function ProfileHomeView({
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="block text-xs font-medium text-[#4A3E32]">
+                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                   Nom du profil *
                   <input
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Ex : Licence IA, Médecine, Anglais"
-                    className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] placeholder:text-[#9A8D7B] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8]"
+                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   />
                 </label>
 
-                <label className="block text-xs font-medium text-[#4A3E32]">
+                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                   Spécialité / filière
                   <input
                     value={form.specialty}
                     onChange={(e) => setForm({ ...form, specialty: e.target.value })}
                     placeholder="Ex : Machine Learning"
-                    className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] placeholder:text-[#9A8D7B] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8]"
+                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   />
                 </label>
 
-                <label className="block text-xs font-medium text-[#4A3E32]">
+                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                   Niveau d’études
                   <select
                     value={form.studyLevel}
                     onChange={(e) => setForm({ ...form, studyLevel: e.target.value })}
-                    className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] focus:outline-none focus:border-[#1E7C4D]"
+                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   >
                     <option>Collège</option>
                     <option>Lycée</option>
@@ -471,7 +579,7 @@ export function ProfileHomeView({
                   </select>
                 </label>
 
-                <label className="block text-xs font-medium text-[#4A3E32]">
+                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                   Niveau pédagogique de l’IA
                   <select
                     value={form.pedagogicalLevel}
@@ -481,7 +589,7 @@ export function ProfileHomeView({
                         pedagogicalLevel: e.target.value as StudyProfile["pedagogicalLevel"],
                       })
                     }
-                    className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] focus:outline-none focus:border-[#1E7C4D]"
+                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   >
                     <option>Débutant</option>
                     <option>Intermédiaire</option>
@@ -489,12 +597,12 @@ export function ProfileHomeView({
                   </select>
                 </label>
 
-                <label className="block text-xs font-medium text-[#4A3E32]">
+                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                   Langue des explications
                   <select
                     value={form.language}
                     onChange={(e) => setForm({ ...form, language: e.target.value })}
-                    className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] focus:outline-none focus:border-[#1E7C4D]"
+                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   >
                     <option>Français</option>
                     <option>English</option>
@@ -503,53 +611,56 @@ export function ProfileHomeView({
                   </select>
                 </label>
 
-                <label className="block text-xs font-medium text-[#4A3E32]">
+                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                   Établissement (optionnel)
                   <input
                     value={form.institution}
                     onChange={(e) => setForm({ ...form, institution: e.target.value })}
                     placeholder="Ex : Université, lycée, autodidacte"
-                    className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] placeholder:text-[#9A8D7B] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8]"
+                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   />
                 </label>
               </div>
 
-              <label className="block text-xs font-medium text-[#4A3E32]">
+              <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                 Matières (séparées par des virgules)
                 <input
                   value={form.subjectsText}
                   onChange={(e) => setForm({ ...form, subjectsText: e.target.value })}
                   placeholder="Ex : Maths, Algorithmique, Physique"
-                  className="mt-1 w-full px-3 py-2.5 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] placeholder:text-[#9A8D7B] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8]"
+                  className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
 
-              <label className="block text-xs font-medium text-[#4A3E32]">
+              <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
                 Objectif principal (optionnel)
                 <textarea
                   rows={2}
                   value={form.goals}
                   onChange={(e) => setForm({ ...form, goals: e.target.value })}
                   placeholder="Ex : Réussir mes partiels de juin, maîtriser les bases du Python…"
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] placeholder:text-[#9A8D7B] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8]"
+                  className="lg-input mt-1 w-full px-3 py-2 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
 
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#ECE4D6]">
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-black/8 dark:border-white/10">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-[#635748] hover:text-[#231C15] cursor-pointer"
+                  onClick={() => {
+                    setModalOpen(false);
+                    setEditingProfileId(null);
+                  }}
+                  className="px-4 py-2 text-xs font-medium text-[#4B5950] dark:text-[#A8B3B6] hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-b from-[#2A9860] to-[#1E7C4D] hover:from-[#258B57] hover:to-[#186840] text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                  className="lg-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold disabled:opacity-60 cursor-pointer"
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Créer et ouvrir</span>
+                  <span>{editingProfileId ? "Enregistrer" : "Créer et ouvrir"}</span>
                 </button>
               </div>
             </form>

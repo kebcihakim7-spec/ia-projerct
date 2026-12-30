@@ -73,7 +73,7 @@ export function ProductionsHistoryTool({
 
   if (productions.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+      <div className="lg-subcard rounded-[22px] p-10 text-center text-sm text-[#58675D]">
         Aucune production enregistrée pour ce cours. Génère un résumé, un quiz, des exercices ou
         une carte mentale puis clique sur « Enregistrer ».
       </div>
@@ -83,21 +83,21 @@ export function ProductionsHistoryTool({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[#46554C]">
           {productions.length} production(s) sauvegardée(s) dans ce cours
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={exportAllCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-btn text-xs font-medium hover:bg-white/48"
           >
             <Download className="w-3.5 h-3.5" /> Export CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-btn text-xs font-medium hover:bg-white/48"
           >
             <Printer className="w-3.5 h-3.5" /> Imprimer / PDF
           </button>
@@ -111,8 +111,8 @@ export function ProductionsHistoryTool({
               key={rec.id}
               className={`border rounded-xl p-3 text-xs transition ${
                 active?.id === rec.id
-                  ? "border-blue-600 bg-blue-50/70"
-                  : "border-slate-200 bg-white hover:bg-slate-50"
+                  ? "border-[#145937] bg-[#E2ECE5]/70"
+                  : "border-white/68 bg-white hover:bg-white/48"
               }`}
             >
               {renamingId === rec.id ? (
@@ -126,7 +126,7 @@ export function ProductionsHistoryTool({
                         setRenamingId(null);
                       }
                     }}
-                    className="flex-1 border border-slate-300 rounded px-2 py-1 bg-white"
+                    className="flex-1 border border-white/75 rounded px-2 py-1 bg-white"
                     autoFocus
                   />
                   <button
@@ -135,7 +135,7 @@ export function ProductionsHistoryTool({
                       if (renameVal.trim()) await onRename(rec.id, renameVal.trim());
                       setRenamingId(null);
                     }}
-                    className="px-2 py-1 rounded bg-blue-700 text-white"
+                    className="px-2 py-1 rounded bg-[#0F472B] text-white"
                   >
                     OK
                   </button>
@@ -147,8 +147,8 @@ export function ProductionsHistoryTool({
                     onClick={() => setSelectedId(rec.id)}
                     className="text-left flex-1 min-w-0"
                   >
-                    <div className="font-semibold text-slate-900 truncate">{rec.title}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="font-semibold text-[#16201A] truncate">{rec.title}</div>
+                    <div className="text-[11px] text-[#58675D] mt-0.5">
                       {TYPE_LABELS[rec.type] || rec.type} · {rec.scopeLabel || "Cours complet"}
                       {rec.flagged ? " · Signalé" : ""}
                     </div>
@@ -161,7 +161,7 @@ export function ProductionsHistoryTool({
                         setRenamingId(rec.id);
                         setRenameVal(rec.title);
                       }}
-                      className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                      className="p-1 text-[#6D7C72] hover:text-[#2D3C33] rounded"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -169,7 +169,7 @@ export function ProductionsHistoryTool({
                       type="button"
                       title="Supprimer"
                       onClick={() => onDelete(rec.id)}
-                      className="p-1 text-slate-400 hover:text-red-600 rounded"
+                      className="p-1 text-[#6D7C72] hover:text-red-600 rounded"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -180,36 +180,36 @@ export function ProductionsHistoryTool({
           ))}
         </div>
 
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+        <div className="lg:col-span-7 lg-subcard rounded-[22px] p-5 space-y-4">
           {active && (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/68 pb-3">
                 <div>
-                  <div className="text-xs font-medium text-blue-700">
+                  <div className="text-xs font-medium text-[#145937]">
                     {TYPE_LABELS[active.type] || active.type} ·{" "}
                     {active.sourceMode === "course_only" ? "Cours strict" : "Cours + compléments"}
                   </div>
-                  <h4 className="text-base font-bold text-slate-900">{active.title}</h4>
+                  <h4 className="text-base font-bold text-[#16201A]">{active.title}</h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => exportJson(active)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
                 >
                   <Download className="w-3.5 h-3.5" /> JSON
                 </button>
               </div>
 
-              <pre className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3.5 max-h-[300px] overflow-auto whitespace-pre-wrap text-slate-700 font-mono">
+              <pre className="text-xs bg-white/48 border border-white/68 rounded-lg p-3.5 max-h-[300px] overflow-auto whitespace-pre-wrap text-[#2D3C33] font-mono">
                 {JSON.stringify(active.data, null, 2)}
               </pre>
 
-              <div className="border-t border-slate-200 pt-3 flex flex-wrap items-center gap-2 text-xs">
+              <div className="border-t border-white/68 pt-3 flex flex-wrap items-center gap-2 text-xs">
                 <input
                   value={flagReason}
                   onChange={(e) => setFlagReason(e.target.value)}
                   placeholder="Raison du signalement (ex. formule inexacte…)"
-                  className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1.5"
+                  className="flex-1 min-w-[200px] border border-white/75 rounded-lg px-2.5 py-1.5"
                 />
                 <button
                   type="button"
@@ -220,7 +220,7 @@ export function ProductionsHistoryTool({
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-medium ${
                     active.flagged
                       ? "border-red-300 bg-red-50 text-red-700"
-                      : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                      : "border-white/75 text-[#2D3C33] hover:bg-white/48"
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" />

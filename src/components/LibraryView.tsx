@@ -1,14 +1,22 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   BookOpen,
   CalendarClock,
+  Check,
+  ChevronDown,
+  Folder,
+  FolderInput,
   FolderOpen,
+  LayoutGrid,
   Plus,
   Search,
   Star,
   Trash2,
 } from "lucide-react";
-import heroWorkspaceImg from "../assets/images/hero_study_workspace_1798485701285.jpg";
+import libraryHeroLight from "../assets/images/library_archive_glass_light_matched_1798658427635.jpg";
+import libraryHeroDark from "../assets/images/library_archive_glass_dark_1798657816940.jpg";
+import { useTheme } from "../hooks/useTheme";
 import type { CourseDoc, StudioTool, StudyProfile, StudyTag } from "../types";
 
 interface LibraryViewProps {
@@ -18,6 +26,7 @@ interface LibraryViewProps {
   onOpenImport: () => void;
   onToggleFavorite: (course: CourseDoc) => void;
   onUpdateTags: (course: CourseDoc, tags: string[]) => void;
+  onUpdateSubject?: (course: CourseDoc, subject: string) => Promise<void>;
   onDeleteCourse: (courseId: string) => void;
   onSeedSamples: () => Promise<void>;
 }
@@ -36,7 +45,7 @@ function CourseCover({ course }: { course: CourseDoc }) {
 
   if (course.coverImage && !imgFailed) {
     return (
-      <div className="relative h-36 w-full overflow-hidden bg-[#EAE2D3]">
+      <div className="relative h-32 w-full overflow-hidden bg-[#DCE0E0] dark:bg-[#171C21]">
         <img
           src={course.coverImage}
           alt={course.title}
@@ -45,27 +54,237 @@ function CourseCover({ course }: { course: CourseDoc }) {
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#231C15]/32 via-transparent to-transparent pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-t from-[#101417]/38 via-transparent to-transparent pointer-events-none"
           aria-hidden="true"
         />
       </div>
     );
   }
 
-  // Warm botanical fallback when no cover image is attached or loading fails
   return (
     <div
-      className="relative h-28 w-full flex items-end p-4 overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(135deg, #274D36 0%, #3E6B47 52%, #748B58 100%)",
-      }}
+      className="relative h-24 w-full flex items-end p-4 overflow-hidden bg-gradient-to-br from-[#233238] via-[#2C413C] to-[#1D3E31]"
       aria-hidden="true"
     >
-      <BookOpen className="w-16 h-16 text-white/14 absolute -right-2 -top-2 rotate-12" />
-      <span className="text-xs font-medium text-[#EEF5E8] tracking-wide truncate max-w-full">
-        {course.subject || "Cours"}
+      <BookOpen className="w-14 h-14 text-white/14 absolute -right-2 -top-2 rotate-12" />
+      <span className="text-xs font-medium text-[#EEF5F2] tracking-wide truncate max-w-full">
+        {course.subject || "Général"}
       </span>
+    </div>
+  );
+}
+
+function LiquidSubjectDropdown({
+  subjects,
+  value,
+  courseCounts,
+  totalCount,
+  onChange,
+}: {
+  subjects: string[];
+  value: string;
+  courseCounts: Record<string, number>;
+  totalCount: number;
+  onChange: (next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDocDown);
+    return () => document.removeEventListener("pointerdown", onDocDown);
+  }, [open]);
+
+  const activeLabel = value === "all" ? "Toutes les matières" : value;
+
+  return (
+    <div ref={ref} className="relative min-w-[200px]">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="liquid-glass-btn w-full inline-flex items-center justify-between gap-2.5 px-4 py-2.5 rounded-full text-xs font-medium text-[#161B1A] dark:text-[#E9EEEE] cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-2 truncate">
+          <Folder className="w-3.5 h-3.5 text-[#145937] dark:text-[#6EE7B7] shrink-0" />
+          <span className="truncate">{activeLabel}</span>
+        </span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-[#586361] dark:text-[#98A4A8] shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Choisir une matière"
+          className="animate-dropdown-liquid absolute right-0 left-0 sm:left-auto sm:min-w-[240px] mt-2 p-1.5 rounded-[20px] lg-panel z-40 shadow-[0_18px_44px_rgba(12,16,20,0.18)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.52)]"
+        >
+          <button
+            type="button"
+            role="option"
+            aria-selected={value === "all"}
+            onClick={() => {
+              onChange("all");
+              setOpen(false);
+            }}
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+              value === "all"
+                ? "bg-[#145937]/12 dark:bg-[#34D399]/18 text-[#145937] dark:text-[#6EE7B7]"
+                : "text-[#2E3836] dark:text-[#D5DEE0] hover:bg-black/5 dark:hover:bg-white/8"
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              {value === "all" ? (
+                <Check className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <span className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>Toutes les matières</span>
+            </span>
+            <span className="text-[11px] tabular-nums opacity-70">{totalCount}</span>
+          </button>
+
+          {subjects.length > 0 && (
+            <div className="my-1 border-t border-black/6 dark:border-white/8" />
+          )}
+
+          <div className="max-h-60 overflow-y-auto space-y-0.5">
+            {subjects.map((s) => {
+              const selected = value === s;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => {
+                    onChange(s);
+                    setOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                    selected
+                      ? "bg-[#145937]/12 dark:bg-[#34D399]/18 text-[#145937] dark:text-[#6EE7B7]"
+                      : "text-[#2E3836] dark:text-[#D5DEE0] hover:bg-black/5 dark:hover:bg-white/8"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2 truncate">
+                    {selected ? (
+                      <Check className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <span className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                    <span className="truncate">{s}</span>
+                  </span>
+                  <span className="text-[11px] tabular-nums opacity-70">
+                    {courseCounts[s] || 0}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MoveFolderPopover({
+  course,
+  subjects,
+  onMove,
+}: {
+  course: CourseDoc;
+  subjects: string[];
+  onMove: (subject: string) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [customSubject, setCustomSubject] = useState("");
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDocDown);
+    return () => document.removeEventListener("pointerdown", onDocDown);
+  }, [open]);
+
+  const apply = async (next: string) => {
+    const clean = next.trim();
+    if (!clean) return;
+    await onMove(clean);
+    setCustomSubject("");
+    setOpen(false);
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        title="Classer dans un dossier"
+        aria-label="Classer ce cours dans un dossier"
+        className="p-1 text-[#707A78] dark:text-[#98A4A8] hover:text-[#145937] dark:hover:text-[#6EE7B7] transition-colors cursor-pointer"
+      >
+        <FolderInput className="w-4 h-4" />
+      </button>
+
+      {open && (
+        <div className="animate-dropdown-liquid absolute right-0 bottom-8 w-56 p-2 rounded-2xl lg-panel z-40 shadow-[0_18px_40px_rgba(12,16,20,0.22)] space-y-1.5">
+          <p className="px-2 text-[10px] font-medium uppercase tracking-wide text-[#5B6563] dark:text-[#98A4A8]">
+            Dossier / Matière
+          </p>
+          <div className="max-h-36 overflow-y-auto space-y-0.5">
+            {subjects.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => apply(s)}
+                className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs text-left cursor-pointer ${
+                  course.subject === s
+                    ? "bg-[#145937]/12 dark:bg-[#34D399]/18 text-[#145937] dark:text-[#6EE7B7] font-medium"
+                    : "text-[#2E3836] dark:text-[#DCE2E4] hover:bg-black/5 dark:hover:bg-white/8"
+                }`}
+              >
+                <span className="truncate">{s}</span>
+                {course.subject === s && <Check className="w-3 h-3 shrink-0" />}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1 pt-1 border-t border-black/8 dark:border-white/10">
+            <input
+              value={customSubject}
+              onChange={(e) => setCustomSubject(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  apply(customSubject);
+                }
+              }}
+              placeholder="Nouveau dossier…"
+              className="lg-input flex-1 min-w-0 px-2 py-1 text-[11px] rounded-lg"
+            />
+            <button
+              type="button"
+              onClick={() => apply(customSubject)}
+              className="px-2 py-1 rounded-lg bg-[#145937] text-white text-[11px] font-medium cursor-pointer shrink-0"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -77,14 +296,17 @@ export function LibraryView({
   onOpenImport,
   onToggleFavorite,
   onUpdateTags,
+  onUpdateSubject,
   onDeleteCourse,
   onSeedSamples,
 }: LibraryViewProps) {
+  const { isDark } = useTheme();
   const [query, setQuery] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [onlyDueToday, setOnlyDueToday] = useState(false);
+  const [viewMode, setViewMode] = useState<"all" | "folders">("all");
   const [seeding, setSeeding] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -98,15 +320,37 @@ export function LibraryView({
     return Array.from(s);
   }, [profile.subjects, courses]);
 
-  const dueCount = courses.filter(
-    (c) => c.nextReviewAt && c.nextReviewAt <= today
-  ).length;
+  const courseCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const c of courses) {
+      const key = c.subject || "Général";
+      map[key] = (map[key] || 0) + 1;
+    }
+    return map;
+  }, [courses]);
+
+  const folders = useMemo(() => {
+    const grouped = new Map<string, CourseDoc[]>();
+    for (const s of subjects) grouped.set(s, []);
+    for (const c of courses) {
+      const key = c.subject || "Général";
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key)!.push(c);
+    }
+    return Array.from(grouped.entries()).map(([name, items]) => ({
+      name,
+      items,
+      dueCount: items.filter((i) => i.nextReviewAt && i.nextReviewAt <= today).length,
+    }));
+  }, [subjects, courses, today]);
+
+  const dueCount = courses.filter((c) => c.nextReviewAt && c.nextReviewAt <= today).length;
   const favCount = courses.filter((c) => c.favorite).length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return courses.filter((c) => {
-      if (subjectFilter !== "all" && c.subject !== subjectFilter) return false;
+      if (subjectFilter !== "all" && (c.subject || "Général") !== subjectFilter) return false;
       if (tagFilter !== "all" && !(c.tags || []).includes(tagFilter)) return false;
       if (onlyFavorites && !c.favorite) return false;
       if (onlyDueToday && (!c.nextReviewAt || c.nextReviewAt > today)) return false;
@@ -127,38 +371,53 @@ export function LibraryView({
     }
   };
 
+  const showFolderGrid =
+    viewMode === "folders" && subjectFilter === "all" && !query.trim() && tagFilter === "all" && !onlyFavorites && !onlyDueToday;
+
   return (
     <div className="mx-auto max-w-[1320px] space-y-6 animate-soft-reveal">
-      {/* Warm sunlit study hero welcoming the student */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#DDD3C2] bg-[#2B241C] min-h-[210px] flex items-end">
+      {/* New glass-archive editorial hero banner */}
+      <section className="relative overflow-hidden rounded-[32px] border border-white/65 dark:border-white/12 bg-[#C0C8CC] dark:bg-[#0B0F12] shadow-[0_20px_54px_rgba(15,23,28,0.16)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.48)] min-h-[205px] flex items-end">
         <img
-          src={heroWorkspaceImg}
-          alt="Bureau en bois clair baigné de soleil près d'une fenêtre verdoyante"
+          src={libraryHeroLight}
+          alt="Étagères de livres en verre et prisme sur béton architectural clair"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
+          className="absolute inset-0 h-full w-full object-cover object-[76%_center] pointer-events-none"
         />
+        {isDark && (
+          <img
+            key="library-hero-dark-glow"
+            src={libraryHeroDark}
+            alt="Étagères de livres en verre illuminées et prisme nocturne"
+            referrerPolicy="no-referrer"
+            className="animate-dark-ignite absolute inset-0 h-full w-full object-cover object-[76%_center] pointer-events-none"
+          />
+        )}
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#211A13]/88 via-[#211A13]/68 to-[#211A13]/28"
+          className="absolute inset-0 bg-gradient-to-r from-[#BDC6CB]/76 via-[#C4CDD2]/24 to-transparent dark:from-[#0B0F12]/86 dark:via-[#0B0F12]/36 dark:to-transparent pointer-events-none"
           aria-hidden="true"
         />
+
         <div className="relative z-10 w-full px-6 py-7 sm:px-9 sm:py-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs text-[#E7DEC9]/90 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>{profile.name}</span>
+            <p className="text-xs text-[#4F5B58] dark:text-[#A9B5B8] flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-medium text-[#145937] dark:text-[#6EE7B7]">{profile.name}</span>
               <span aria-hidden="true">·</span>
               <span>{profile.specialty}</span>
               <span aria-hidden="true">·</span>
               <span>{profile.pedagogicalLevel}</span>
             </p>
-            <h1 className="font-display text-3xl sm:text-[34px] font-semibold leading-tight text-[#FFFDF8]">
+            <h1 className="font-display text-3xl sm:text-[34px] font-semibold leading-tight text-[#161B1A] dark:text-[#F4F7F6]">
               Votre bibliothèque d’étude
             </h1>
-            <p className="text-sm text-[#EFE8D8]/90 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums pt-0.5">
-              <span>{courses.length} {courses.length > 1 ? "cours" : "cours"}</span>
+            <p className="text-sm text-[#495351] dark:text-[#C5CFD2] flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums pt-0.5">
+              <span>{courses.length} cours</span>
               <span aria-hidden="true">·</span>
-              <span>{dueCount} à revoir aujourd’hui</span>
+              <span>{folders.length} dossier{folders.length > 1 ? "s" : ""}</span>
               <span aria-hidden="true">·</span>
-              <span>{favCount} {favCount > 1 ? "favoris" : "favori"}</span>
+              <span>{dueCount} à revoir</span>
+              <span aria-hidden="true">·</span>
+              <span>{favCount} favori{favCount > 1 ? "s" : ""}</span>
             </p>
           </div>
 
@@ -168,7 +427,7 @@ export function LibraryView({
                 type="button"
                 onClick={handleSeed}
                 disabled={seeding}
-                className="px-4 py-2.5 text-xs font-medium text-[#231C15] bg-[#F6F1E6] hover:bg-[#FFFDF8] rounded-lg transition cursor-pointer whitespace-nowrap disabled:opacity-60"
+                className="liquid-glass-btn px-4 py-2.5 text-xs font-medium text-[#161B1A] dark:text-[#EDF0F1] rounded-full transition cursor-pointer whitespace-nowrap disabled:opacity-60"
               >
                 {seeding ? "Chargement…" : "Charger 3 cours d’exemple"}
               </button>
@@ -176,7 +435,7 @@ export function LibraryView({
             <button
               type="button"
               onClick={onOpenImport}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#1E7C4D] hover:from-[#258B57] hover:to-[#186840] rounded-lg shadow-[0_6px_18px_rgba(30,124,77,0.32)] transition cursor-pointer whitespace-nowrap"
+              className="lg-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-full transition cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Importer un cours</span>
@@ -185,53 +444,80 @@ export function LibraryView({
         </div>
       </section>
 
-      {/* Search & Filter Toolbar */}
-      <section className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-xl p-4 space-y-3">
-        <div className="flex flex-col md:flex-row gap-3">
+      {/* Search & Liquid Glass Filter Toolbar */}
+      <section className="lg-subcard relative z-20 rounded-[24px] p-4 space-y-3">
+        <div className="flex flex-col md:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8A7D6C] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#616C69] dark:text-[#98A4A8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rechercher un cours, une matière, un chapitre ou un mot-clé…"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-[#F8F4EC] border border-[#E2D9C9] rounded-lg text-[#231C15] placeholder:text-[#8A7D6C] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8] transition"
+              placeholder="Rechercher un cours, une matière, un chapitre…"
+              className="lg-input w-full pl-10 pr-3.5 py-2.5 text-sm rounded-full text-[#161B1A] dark:text-[#EDF0F1]"
             />
           </div>
-          <select
+
+          <LiquidSubjectDropdown
+            subjects={subjects}
             value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value)}
-            aria-label="Filtrer par matière"
-            className="px-3 py-2 text-xs font-medium bg-[#F8F4EC] border border-[#E2D9C9] rounded-lg text-[#231C15] focus:outline-none focus:border-[#1E7C4D] cursor-pointer"
-          >
-            <option value="all">Toutes les matières</option>
-            {subjects.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+            courseCounts={courseCounts}
+            totalCount={courses.length}
+            onChange={(next) => {
+              setSubjectFilter(next);
+              if (next !== "all") setViewMode("all");
+            }}
+          />
+
+          <div className="inline-flex items-center p-1 rounded-full bg-black/5 dark:bg-white/8 shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode("all")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                viewMode === "all"
+                  ? "bg-white dark:bg-white/15 text-[#161B1A] dark:text-white shadow-xs"
+                  : "text-[#54605D] dark:text-[#A4B0B3] hover:text-[#161B1A] dark:hover:text-white"
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Cours</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("folders");
+                setSubjectFilter("all");
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                viewMode === "folders"
+                  ? "bg-white dark:bg-white/15 text-[#161B1A] dark:text-white shadow-xs"
+                  : "text-[#54605D] dark:text-[#A4B0B3] hover:text-[#161B1A] dark:hover:text-white"
+              }`}
+            >
+              <Folder className="w-3.5 h-3.5" />
+              <span>Dossiers</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setOnlyFavorites((v) => !v)}
-            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border transition cursor-pointer whitespace-nowrap ${
               onlyFavorites
-                ? "bg-[#FDF6E7] border-[#DFC080] text-[#8F6018]"
-                : "bg-[#FFFDF8] border-[#E2D9C9] text-[#635748] hover:border-[#CBBDA6] hover:text-[#231C15]"
+                ? "bg-[#FDF6E7] dark:bg-[#F59E0B]/20 border-[#DFC080] dark:border-[#F59E0B]/40 text-[#8F6018] dark:text-[#FCD34D]"
+                : "liquid-glass-btn text-[#46514F] dark:text-[#C5CFD2]"
             }`}
           >
-            <Star
-              className="w-3.5 h-3.5"
-              fill={onlyFavorites ? "currentColor" : "none"}
-            />
+            <Star className="w-3.5 h-3.5" fill={onlyFavorites ? "currentColor" : "none"} />
             <span>Favoris</span>
           </button>
+
           <button
             type="button"
             onClick={() => setOnlyDueToday((v) => !v)}
-            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition cursor-pointer whitespace-nowrap tabular-nums ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-full border transition cursor-pointer whitespace-nowrap tabular-nums ${
               onlyDueToday
-                ? "bg-[#E8F3EC] border-[#A7CEB4] text-[#185738]"
-                : "bg-[#FFFDF8] border-[#E2D9C9] text-[#635748] hover:border-[#CBBDA6] hover:text-[#231C15]"
+                ? "bg-[#145937]/12 dark:bg-[#34D399]/18 border-[#145937]/30 dark:border-[#34D399]/35 text-[#145937] dark:text-[#6EE7B7]"
+                : "liquid-glass-btn text-[#46514F] dark:text-[#C5CFD2]"
             }`}
           >
             <CalendarClock className="w-3.5 h-3.5" />
@@ -239,61 +525,138 @@ export function LibraryView({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#ECE4D6] text-xs">
-          <span className="text-[#8A7D6C] mr-1">Étiquettes :</span>
-          {TAG_FILTERS.map((t) => (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/6 dark:border-white/8 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[#5F6967] dark:text-[#98A4A8] mr-1">Étiquettes :</span>
+            {TAG_FILTERS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTagFilter(t)}
+                className={`px-2.5 py-1 rounded-full font-medium transition cursor-pointer whitespace-nowrap ${
+                  tagFilter === t
+                    ? "bg-[#145937] text-white"
+                    : "bg-black/5 dark:bg-white/8 text-[#4D5856] dark:text-[#B5C0C3] hover:bg-black/10 dark:hover:bg-white/14"
+                }`}
+              >
+                {t === "all" ? "Toutes" : t}
+              </button>
+            ))}
+          </div>
+
+          {subjectFilter !== "all" && (
             <button
-              key={t}
               type="button"
-              onClick={() => setTagFilter(t)}
-              className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer whitespace-nowrap ${
-                tagFilter === t
-                  ? "bg-[#1E7C4D] text-white"
-                  : "bg-[#F4EFE6] text-[#635748] hover:bg-[#EAE2D3] hover:text-[#231C15]"
-              }`}
+              onClick={() => {
+                setSubjectFilter("all");
+                setViewMode("folders");
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#145937] dark:text-[#6EE7B7] hover:underline cursor-pointer"
             >
-              {t === "all" ? "Toutes" : t}
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Tous les dossiers</span>
             </button>
-          ))}
+          )}
         </div>
       </section>
 
-      {/* Course Grid */}
-      {filtered.length === 0 ? (
-        <div className="p-12 bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl text-center space-y-3">
-          <FolderOpen className="w-9 h-9 text-[#A79A86] mx-auto" />
-          <p className="font-display text-lg font-semibold text-[#231C15]">
+      {/* Folders view OR Course Grid */}
+      {showFolderGrid ? (
+        folders.length === 0 ? (
+          <div className="p-12 lg-panel rounded-[28px] text-center space-y-3">
+            <FolderOpen className="w-9 h-9 text-[#8E9896] mx-auto" />
+            <p className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#EDF0F1]">
+              Aucun dossier créé pour le moment
+            </p>
+            <p className="text-sm text-[#54605D] dark:text-[#A4B0B3] max-w-md mx-auto">
+              Importez un cours ou ajoutez des matières dans votre profil pour organiser automatiquement vos cours par dossier.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 animate-soft-reveal">
+            {folders.map((folder) => (
+              <button
+                key={folder.name}
+                type="button"
+                onClick={() => {
+                  setSubjectFilter(folder.name);
+                  setViewMode("all");
+                }}
+                className="group lg-panel rounded-[24px] p-5 text-left flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="w-11 h-11 rounded-2xl bg-white/75 dark:bg-white/10 border border-white/85 dark:border-white/15 flex items-center justify-center text-[#145937] dark:text-[#6EE7B7] group-hover:scale-105 transition-transform">
+                    <Folder className="w-5 h-5" />
+                  </div>
+                  <span className="text-[11px] font-medium tabular-nums px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#4D5856] dark:text-[#C5CFD2]">
+                    {folder.items.length} cours
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <h2 className="font-display text-base font-semibold text-[#161B1A] dark:text-[#F1F4F4] truncate">
+                    {folder.name}
+                  </h2>
+                  {folder.items.length > 0 ? (
+                    <p className="text-[11px] text-[#5B6663] dark:text-[#9CA8AB] line-clamp-2 leading-relaxed">
+                      {folder.items.slice(0, 2).map((i) => i.title).join(" · ")}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] italic text-[#7B8683] dark:text-[#7E8B8E]">
+                      Dossier vide
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] pt-2 border-t border-black/6 dark:border-white/8">
+                  <span className="text-[#145937] dark:text-[#6EE7B7] font-medium">
+                    Ouvrir le dossier
+                  </span>
+                  {folder.dueCount > 0 && (
+                    <span className="text-[#8F6018] dark:text-[#FCD34D] tabular-nums">
+                      {folder.dueCount} à revoir
+                    </span>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        )
+      ) : filtered.length === 0 ? (
+        <div className="p-12 lg-panel rounded-[28px] text-center space-y-3">
+          <FolderOpen className="w-9 h-9 text-[#8E9896] mx-auto" />
+          <p className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#EDF0F1]">
             Aucun cours à afficher pour le moment
           </p>
-          <p className="text-sm text-[#635748] max-w-md mx-auto">
-            Importez un cours (PDF, photo ou texte) ou chargez les 3 cours d’exemple pour commencer à faire grandir votre espace d’étude.
+          <p className="text-sm text-[#54605D] dark:text-[#A4B0B3] max-w-md mx-auto">
+            Importez un cours (PDF, photo ou texte) ou chargez les 3 cours d’exemple pour commencer à remplir votre bibliothèque.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <button
               type="button"
               onClick={handleSeed}
               disabled={seeding}
-              className="px-4 py-2 text-xs font-medium text-[#185738] bg-[#E8F3EC] hover:bg-[#DAECDF] rounded-lg transition cursor-pointer"
+              className="liquid-glass-btn px-4 py-2 text-xs font-medium text-[#145937] dark:text-[#6EE7B7] rounded-full transition cursor-pointer"
             >
               {seeding ? "Chargement…" : "Charger 3 cours d’exemple"}
             </button>
             <button
               type="button"
               onClick={onOpenImport}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#1E7C4D] hover:bg-[#186840] rounded-lg transition cursor-pointer"
+              className="lg-btn-primary px-4 py-2 text-xs font-semibold rounded-full transition cursor-pointer"
             >
               Importer un cours
             </button>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-soft-reveal">
           {filtered.map((course) => {
             const isDue = Boolean(course.nextReviewAt && course.nextReviewAt <= today);
             return (
               <article
                 key={course.id}
-                className="group bg-[#FFFDF8] border border-[#DDD3C2] hover:border-[#C2B39B] rounded-xl overflow-hidden flex flex-col justify-between transition-colors shadow-[0_2px_10px_rgba(35,28,21,0.04)]"
+                className="group lg-panel rounded-[24px] overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5"
               >
                 <div>
                   <button
@@ -306,19 +669,16 @@ export function LibraryView({
 
                   <div className="p-5 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs text-[#635748] leading-snug">
-                        <span>{course.subject}</span>
-                        {course.chapter && (
-                          <>
-                            <span aria-hidden="true"> · </span>
-                            <span>{course.chapter}</span>
-                          </>
-                        )}
+                      <p className="text-xs text-[#54605D] dark:text-[#A4B0B3] leading-snug inline-flex flex-wrap items-center gap-x-1.5">
+                        <span className="inline-flex items-center gap-1">
+                          <Folder className="w-3 h-3 text-[#145937] dark:text-[#6EE7B7]" />
+                          {course.subject || "Général"}
+                        </span>
+                        {course.chapter && <span>· {course.chapter}</span>}
                         {isDue && (
-                          <>
-                            <span aria-hidden="true"> · </span>
-                            <span className="font-medium text-[#1E7C4D]">À revoir</span>
-                          </>
+                          <span className="font-medium text-[#145937] dark:text-[#6EE7B7]">
+                            · À revoir
+                          </span>
                         )}
                       </p>
                       <button
@@ -326,8 +686,8 @@ export function LibraryView({
                         onClick={() => onToggleFavorite(course)}
                         className={`shrink-0 transition cursor-pointer ${
                           course.favorite
-                            ? "text-[#B07B27]"
-                            : "text-[#C5B9A5] hover:text-[#B07B27]"
+                            ? "text-[#D99A26]"
+                            : "text-[#B6BFBE] dark:text-[#5F6C70] hover:text-[#D99A26]"
                         }`}
                         aria-label={
                           course.favorite ? "Retirer des favoris" : "Ajouter aux favoris"
@@ -340,17 +700,17 @@ export function LibraryView({
                       </button>
                     </div>
 
-                    <h2 className="font-display text-lg font-semibold leading-snug text-[#231C15]">
+                    <h2 className="font-display text-lg font-semibold leading-snug text-[#161B1A] dark:text-[#F1F4F4]">
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course.id, "transform")}
-                        className="text-left hover:text-[#1E7C4D] transition-colors cursor-pointer"
+                        className="text-left hover:text-[#145937] dark:hover:text-[#6EE7B7] transition-colors cursor-pointer"
                       >
                         {course.title}
                       </button>
                     </h2>
 
-                    <p className="text-xs text-[#635748] leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[#54605D] dark:text-[#A4B0B3] leading-relaxed line-clamp-2">
                       {course.topics?.join(" · ") || course.content.slice(0, 120)}
                     </p>
 
@@ -366,14 +726,14 @@ export function LibraryView({
                                 (course.tags || []).filter((x) => x !== t)
                               )
                             }
-                            className="text-[#1E7C4D] hover:underline cursor-pointer"
+                            className="text-[#145937] dark:text-[#6EE7B7] hover:underline cursor-pointer"
                             title="Retirer l'étiquette"
                           >
                             #{t}
                           </button>
                         ))}
                         {course.collectionName && (
-                          <span className="text-[#8A7D6C]">
+                          <span className="text-[#697471] dark:text-[#98A4A8]">
                             · {course.collectionName}
                           </span>
                         )}
@@ -382,61 +742,70 @@ export function LibraryView({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-[#ECE4D6] bg-[#FAF6EE]/60 text-xs font-medium">
+                <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-black/6 dark:border-white/8 bg-black/[0.02] dark:bg-white/[0.02] text-xs font-medium">
                   <div className="flex items-center gap-4">
                     <button
                       type="button"
                       onClick={() => onOpenCourse(course.id, "transform")}
-                      className="text-[#1E7C4D] hover:text-[#145334] font-semibold cursor-pointer whitespace-nowrap"
+                      className="text-[#145937] dark:text-[#6EE7B7] font-semibold cursor-pointer whitespace-nowrap"
                     >
                       Ouvrir
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenCourse(course.id, "quiz")}
-                      className="text-[#635748] hover:text-[#231C15] cursor-pointer whitespace-nowrap"
+                      className="text-[#4B5654] dark:text-[#B5C0C3] hover:text-[#161B1A] dark:hover:text-white cursor-pointer whitespace-nowrap"
                     >
                       Quiz
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenCourse(course.id, "visuals")}
-                      className="text-[#635748] hover:text-[#231C15] cursor-pointer whitespace-nowrap"
+                      className="text-[#4B5654] dark:text-[#B5C0C3] hover:text-[#161B1A] dark:hover:text-white cursor-pointer whitespace-nowrap"
                     >
                       Cartes
                     </button>
                   </div>
 
-                  {confirmDeleteId === course.id ? (
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {onUpdateSubject && (
+                      <MoveFolderPopover
+                        course={course}
+                        subjects={subjects}
+                        onMove={(subj) => onUpdateSubject(course, subj)}
+                      />
+                    )}
+                    {confirmDeleteId === course.id ? (
+                      <div className="flex items-center gap-2 pl-1">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="text-[#4B5654] dark:text-[#B5C0C3] cursor-pointer"
+                        >
+                          Non
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmDeleteId(null);
+                            onDeleteCourse(course.id);
+                          }}
+                          className="text-[#A82C2C] dark:text-[#F3A1A1] font-semibold hover:underline cursor-pointer"
+                        >
+                          Oui
+                        </button>
+                      </div>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="text-[#635748] hover:text-[#231C15] cursor-pointer"
+                        onClick={() => setConfirmDeleteId(course.id)}
+                        className="p-1 text-[#8A9492] hover:text-[#A82C2C] dark:hover:text-[#F3A1A1] transition-colors cursor-pointer"
+                        aria-label="Supprimer ce cours"
                       >
-                        Annuler
+                        <Trash2 className="w-4 h-4" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setConfirmDeleteId(null);
-                          onDeleteCourse(course.id);
-                        }}
-                        className="text-[#A82C2C] font-semibold hover:underline cursor-pointer"
-                      >
-                        Supprimer
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(course.id)}
-                      className="p-1 text-[#A79A86] hover:text-[#A82C2C] transition-colors cursor-pointer"
-                      aria-label="Supprimer ce cours"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+                    )}
+                  </div>
                 </div>
               </article>
             );

@@ -208,7 +208,7 @@ export function VisualsTool({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center gap-2">
+      <div className="lg-subcard rounded-[22px] p-4 flex flex-wrap items-center gap-2">
         {[
           { id: "flashcards" as VisualTab, label: "Flashcards (répétition espacée)", icon: Layers },
           { id: "mindmap" as VisualTab, label: "Carte mentale éditable", icon: Network },
@@ -227,8 +227,8 @@ export function VisualsTool({
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition ${
                 tab === t.id
-                  ? "border-blue-600 bg-blue-50 text-blue-800"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-[#145937] bg-[#E4EEE7] text-[#0F472B]"
+                  : "border-white/68 bg-white text-[#2D3C33] hover:bg-white/48"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -251,11 +251,11 @@ export function VisualsTool({
 
       {/* FLASHCARDS */}
       {tab === "flashcards" && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
+        <div className="lg-subcard rounded-[22px] p-5 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Flashcards interactives</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-base font-semibold text-[#16201A]">Flashcards interactives</h3>
+              <p className="text-xs text-[#58675D]">
                 Clique sur la carte pour la retourner puis évalue ta mémorisation.
               </p>
             </div>
@@ -274,7 +274,7 @@ export function VisualsTool({
                     });
                     setSavedNotice("Flashcards enregistrées dans l'historique du cours.");
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
                 >
                   <Save className="w-3.5 h-3.5" /> Enregistrer
                 </button>
@@ -283,7 +283,7 @@ export function VisualsTool({
                 type="button"
                 onClick={handleGenerateVisuals}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {visuals ? "Régénérer" : "Générer"}
@@ -293,7 +293,7 @@ export function VisualsTool({
 
           {currentCard && (
             <div className="space-y-4">
-              <div className="text-xs text-slate-500 text-center tabular-nums">
+              <div className="text-xs text-[#58675D] text-center tabular-nums">
                 Carte {cardIdx + 1} / {visuals!.flashcards.length} · {currentCard.category}
               </div>
 
@@ -305,16 +305,16 @@ export function VisualsTool({
                     flipped ? "is-flipped" : ""
                   }`}
                 >
-                  <div className="flip-face border border-slate-200 bg-slate-50 rounded-2xl p-6 flex flex-col justify-center items-center text-center gap-2">
-                    <span className="text-xs font-medium text-blue-700">Question</span>
-                    <p className="text-base font-semibold text-slate-900">{currentCard.front}</p>
-                    <span className="text-[11px] text-slate-400 mt-2">Cliquer pour révéler la réponse</span>
+                  <div className="flip-face border border-white/68 bg-white/48 rounded-2xl p-6 flex flex-col justify-center items-center text-center gap-2">
+                    <span className="text-xs font-medium text-[#145937]">Question</span>
+                    <p className="text-base font-semibold text-[#16201A]">{currentCard.front}</p>
+                    <span className="text-[11px] text-[#6D7C72] mt-2">Cliquer pour révéler la réponse</span>
                   </div>
-                  <div className="flip-face flip-back border border-blue-200 bg-blue-50 rounded-2xl p-6 flex flex-col justify-center items-center text-center gap-2">
-                    <span className="text-xs font-medium text-blue-800">Réponse</span>
-                    <p className="text-sm text-slate-900 leading-relaxed">{currentCard.back}</p>
+                  <div className="flip-face flip-back border border-[#B6CEC0] bg-[#E4EEE7] rounded-2xl p-6 flex flex-col justify-center items-center text-center gap-2">
+                    <span className="text-xs font-medium text-[#0F472B]">Réponse</span>
+                    <p className="text-sm text-[#16201A] leading-relaxed">{currentCard.back}</p>
                     {currentCard.example && (
-                      <p className="text-xs text-slate-600 italic mt-1">Exemple : {currentCard.example}</p>
+                      <p className="text-xs text-[#46554C] italic mt-1">Exemple : {currentCard.example}</p>
                     )}
                   </div>
                 </button>
@@ -331,7 +331,7 @@ export function VisualsTool({
                 <button
                   type="button"
                   onClick={() => handleSpacedRating(3, "Bien")}
-                  className="px-3.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium"
+                  className="px-3.5 py-1.5 rounded-lg border border-[#B9C8BF] bg-[#E7ECE9] text-[#263C31] text-xs font-medium"
                 >
                   Bien (3 j)
                 </button>
@@ -348,7 +348,7 @@ export function VisualsTool({
                     setFlipped(false);
                     setCardIdx((i) => (i + 1) % visuals!.flashcards.length);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/75 text-xs text-[#2D3C33] hover:bg-white/48"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Suivante
                 </button>
@@ -364,11 +364,11 @@ export function VisualsTool({
 
       {/* MIND MAP */}
       {tab === "mindmap" && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+        <div className="lg-subcard rounded-[22px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Carte mentale hiérarchique</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-base font-semibold text-[#16201A]">Carte mentale hiérarchique</h3>
+              <p className="text-xs text-[#58675D]">
                 Développe/réduis les branches, modifie les libellés et notes directement, puis sauvegarde.
               </p>
             </div>
@@ -378,7 +378,7 @@ export function VisualsTool({
                   <button
                     type="button"
                     onClick={exportMindMapJson}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
                   >
                     <Download className="w-3.5 h-3.5" /> JSON
                   </button>
@@ -395,7 +395,7 @@ export function VisualsTool({
                       });
                       setSavedNotice("Carte mentale sauvegardée dans l'historique.");
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48"
                   >
                     <Save className="w-3.5 h-3.5" /> Enregistrer
                   </button>
@@ -405,7 +405,7 @@ export function VisualsTool({
                 type="button"
                 onClick={handleGenerateMindMap}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Network className="w-4 h-4" />}
                 {mindMap ? "Régénérer" : "Générer la carte"}
@@ -415,14 +415,14 @@ export function VisualsTool({
 
           {mindMap && (
             <div className="space-y-4">
-              <div className="border border-blue-300 bg-blue-50 rounded-xl p-3">
-                <label className="text-[11px] font-semibold text-blue-800 block mb-1">
+              <div className="border border-[#78A98E] bg-[#E4EEE7] rounded-xl p-3">
+                <label className="text-[11px] font-semibold text-[#0F472B] block mb-1">
                   Sujet central (modifiable)
                 </label>
                 <input
                   value={mindMap.rootLabel}
                   onChange={(e) => setMindMap({ ...mindMap, rootLabel: e.target.value })}
-                  className="w-full bg-white border border-blue-200 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-900"
+                  className="w-full bg-white border border-[#B6CEC0] rounded-lg px-3 py-1.5 text-sm font-semibold text-[#16201A]"
                 />
               </div>
 
@@ -430,14 +430,14 @@ export function VisualsTool({
                 {mindMap.branches.map((branch) => {
                   const isClosed = Boolean(collapsed[branch.id]);
                   return (
-                    <div key={branch.id} className="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/40">
+                    <div key={branch.id} className="border border-white/68 rounded-xl p-4 space-y-2.5 bg-white/45">
                       <div className="flex items-start gap-2">
                         <button
                           type="button"
                           onClick={() =>
                             setCollapsed((p) => ({ ...p, [branch.id]: !p[branch.id] }))
                           }
-                          className="mt-1.5 p-0.5 text-slate-500 hover:text-slate-900"
+                          className="mt-1.5 p-0.5 text-[#58675D] hover:text-[#16201A]"
                         >
                           {isClosed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
@@ -445,27 +445,27 @@ export function VisualsTool({
                           <input
                             value={branch.label}
                             onChange={(e) => updateBranch(branch.id, { label: e.target.value })}
-                            className="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-semibold bg-white"
+                            className="w-full border border-white/75 rounded-lg px-2.5 py-1 text-sm font-semibold bg-white"
                           />
                           <input
                             value={branch.note}
                             onChange={(e) => updateBranch(branch.id, { note: e.target.value })}
                             placeholder="Note sur cette branche…"
-                            className="w-full border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-600 bg-white"
+                            className="w-full border border-white/68 rounded-lg px-2.5 py-1 text-xs text-[#46554C] bg-white"
                           />
                         </div>
                       </div>
 
                       {!isClosed && (
-                        <div className="pl-6 space-y-2 border-l-2 border-blue-200 ml-2">
+                        <div className="pl-6 space-y-2 border-l-2 border-[#B6CEC0] ml-2">
                           {branch.children.map((ch) => (
-                            <div key={ch.id} className="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+                            <div key={ch.id} className="bg-white border border-white/68 rounded-lg p-2.5 space-y-1">
                               <input
                                 value={ch.label}
                                 onChange={(e) =>
                                   updateChild(branch.id, ch.id, { label: e.target.value })
                                 }
-                                className="w-full text-xs font-medium text-slate-900 border-b border-transparent focus:border-blue-400 outline-none"
+                                className="w-full text-xs font-medium text-[#16201A] border-b border-transparent focus:border-[#2D7652] outline-none"
                               />
                               <input
                                 value={ch.note}
@@ -473,7 +473,7 @@ export function VisualsTool({
                                   updateChild(branch.id, ch.id, { note: e.target.value })
                                 }
                                 placeholder="Précision…"
-                                className="w-full text-[11px] text-slate-500 outline-none"
+                                className="w-full text-[11px] text-[#58675D] outline-none"
                               />
                             </div>
                           ))}
@@ -490,17 +490,17 @@ export function VisualsTool({
 
       {/* CONCEPT MAP SVG */}
       {tab === "conceptmap" && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+        <div className="lg-subcard rounded-[22px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Schéma conceptuel relationnel</h3>
-              <p className="text-xs text-slate-500">Visualisation simplifiée des liens entre les notions clés.</p>
+              <h3 className="text-base font-semibold text-[#16201A]">Schéma conceptuel relationnel</h3>
+              <p className="text-xs text-[#58675D]">Visualisation simplifiée des liens entre les notions clés.</p>
             </div>
             <button
               type="button"
               onClick={handleGenerateVisuals}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {visuals ? "Régénérer" : "Générer le schéma"}
@@ -509,7 +509,7 @@ export function VisualsTool({
 
           {visuals?.conceptMap?.nodes?.length ? (
             <div className="space-y-4">
-              <div className="overflow-x-auto border border-slate-200 rounded-xl bg-slate-50 p-3">
+              <div className="overflow-x-auto border border-white/68 rounded-xl bg-white/48 p-3">
                 <svg viewBox="0 0 800 420" className="w-full min-w-[600px] h-[360px]">
                   {visuals.conceptMap.edges.map((edge, idx) => {
                     const from = visuals.conceptMap.nodes.find((n) => n.id === edge.from);
@@ -566,35 +566,35 @@ export function VisualsTool({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {visuals.conceptMap.nodes.map((node) => (
-                  <div key={node.id} className="border border-slate-200 rounded-lg p-3 text-xs space-y-1">
-                    <div className="font-semibold text-slate-900">{node.label}</div>
-                    <div className="text-blue-700 text-[11px]">{node.role}</div>
-                    <p className="text-slate-600">{node.summary}</p>
+                  <div key={node.id} className="border border-white/68 rounded-lg p-3 text-xs space-y-1">
+                    <div className="font-semibold text-[#16201A]">{node.label}</div>
+                    <div className="text-[#145937] text-[11px]">{node.role}</div>
+                    <p className="text-[#46554C]">{node.summary}</p>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-xs text-slate-500">Clique sur « Générer le schéma » pour visualiser les relations du cours.</p>
+            <p className="text-xs text-[#58675D]">Clique sur « Générer le schéma » pour visualiser les relations du cours.</p>
           )}
         </div>
       )}
 
       {/* IMAGE / DIAGRAM ANALYSIS */}
       {tab === "image" && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+        <div className="lg-subcard rounded-[22px] p-5 space-y-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Analyse d'un schéma, graphique ou image</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-semibold text-[#16201A]">Analyse d'un schéma, graphique ou image</h3>
+            <p className="text-xs text-[#58675D]">
               Importe une figure de ton cours (PNG/JPG) : l'image n'est pas stockée dans le cloud, seule l'analyse texte peut être sauvegardée.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-3">
-              <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-6 cursor-pointer hover:bg-slate-50 text-center gap-2">
-                <Upload className="w-5 h-5 text-slate-500" />
-                <span className="text-xs font-medium text-slate-700">
+              <label className="flex flex-col items-center justify-center border-2 border-dashed border-white/75 rounded-xl p-6 cursor-pointer hover:bg-white/48 text-center gap-2">
+                <Upload className="w-5 h-5 text-[#58675D]" />
+                <span className="text-xs font-medium text-[#2D3C33]">
                   {imageFile ? imageFile.name : "Choisir une image ou un schéma"}
                 </span>
                 <input
@@ -620,14 +620,14 @@ export function VisualsTool({
                 value={imageQuestion}
                 onChange={(e) => setImageQuestion(e.target.value)}
                 placeholder="Question précise sur une zone ou une légende (facultatif)"
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"
+                className="w-full border border-white/75 rounded-lg px-3 py-2 text-xs"
               />
 
               <button
                 type="button"
                 onClick={handleAnalyzeImage}
                 disabled={loading || !imageFile}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 Analyser l'image
@@ -635,16 +635,16 @@ export function VisualsTool({
             </div>
 
             {imagePreview && (
-              <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center max-h-[260px]">
+              <div className="border border-white/68 rounded-xl overflow-hidden bg-white/48 flex items-center justify-center max-h-[260px]">
                 <img src={imagePreview} alt="Aperçu du schéma" className="max-h-[250px] object-contain" />
               </div>
             )}
           </div>
 
           {imageAnalysis && (
-            <div className="border border-slate-200 rounded-xl p-5 space-y-3 bg-slate-50/50">
+            <div className="border border-white/68 rounded-xl p-5 space-y-3 bg-white/45">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-slate-900">{imageAnalysis.title}</h4>
+                <h4 className="text-sm font-bold text-[#16201A]">{imageAnalysis.title}</h4>
                 <button
                   type="button"
                   onClick={async () => {
@@ -658,25 +658,25 @@ export function VisualsTool({
                     });
                     setSavedNotice("Analyse enregistrée dans l'historique du cours.");
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-btn text-xs font-medium"
                 >
                   <Save className="w-3.5 h-3.5" /> Enregistrer
                 </button>
               </div>
-              <p className="text-sm text-slate-700">{imageAnalysis.overview}</p>
+              <p className="text-sm text-[#2D3C33]">{imageAnalysis.overview}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {imageAnalysis.elements.map((el, i) => (
-                  <div key={i} className="bg-white border border-slate-200 rounded-lg p-3 text-xs">
-                    <div className="font-semibold text-slate-900">{el.name}</div>
-                    <p className="text-slate-600 mt-0.5">{el.role}</p>
+                  <div key={i} className="bg-white border border-white/68 rounded-lg p-3 text-xs">
+                    <div className="font-semibold text-[#16201A]">{el.name}</div>
+                    <p className="text-[#46554C] mt-0.5">{el.role}</p>
                   </div>
                 ))}
               </div>
-              <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-950">
+              <div className="rounded-lg bg-[#E4EEE7] border border-[#B6CEC0] p-3 text-xs text-[#0D3F27]">
                 <strong>Idée clé :</strong> {imageAnalysis.keyInsight}
               </div>
               {imageAnalysis.uncertainties?.length > 0 && (
-                <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-start gap-2">
+                <div className="rounded-lg bg-[#E7ECE9] border border-[#B9C8BF] p-3 text-xs text-[#263C31] flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <strong>Éléments incertains ou illisibles :</strong>{" "}

@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db, handleFirestoreError, OperationType } from "../firebase";
+import { demoStore, isDemoUid } from "./demoStore";
 import type {
   ChatMessage,
   ConceptProgress,
@@ -44,6 +45,7 @@ function trimStr(val: string | undefined, max: number): string {
 
 // -------- PROFILES --------
 export async function listProfiles(uid: string): Promise<StudyProfile[]> {
+  if (isDemoUid(uid)) return demoStore.listProfiles();
   const colPath = `users/${uid}/profiles`;
   try {
     const q = query(collection(db, colPath), where("ownerId", "==", uid), limit(30));
@@ -58,6 +60,7 @@ export async function createProfile(
   uid: string,
   input: Omit<StudyProfile, "id" | "ownerId" | "createdAt" | "updatedAt">
 ): Promise<StudyProfile> {
+  if (isDemoUid(uid)) return demoStore.createProfile(input);
   const id = makeSafeId("prof");
   const path = `users/${uid}/profiles/${id}`;
   const payload = {
@@ -110,6 +113,10 @@ export async function updateProfileDoc(
     >
   >
 ): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.updateProfile(profileId, patch);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}`;
   const clean: Record<string, unknown> = { updatedAt: serverTimestamp() };
   if (patch.name !== undefined) clean.name = trimStr(patch.name, 80);
@@ -135,6 +142,10 @@ export async function updateProfileDoc(
 }
 
 export async function deleteProfileDoc(uid: string, profileId: string): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.deleteProfile(profileId);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}`;
   try {
     await deleteDoc(doc(db, path));
@@ -145,6 +156,7 @@ export async function deleteProfileDoc(uid: string, profileId: string): Promise<
 
 // -------- COURSES --------
 export async function listCourses(uid: string, profileId: string): Promise<CourseDoc[]> {
+  if (isDemoUid(uid)) return demoStore.listCourses(profileId);
   const colPath = `users/${uid}/profiles/${profileId}/courses`;
   try {
     const q = query(
@@ -165,6 +177,7 @@ export async function createCourse(
   profileId: string,
   input: Omit<CourseDoc, "id" | "ownerId" | "profileId" | "createdAt" | "updatedAt">
 ): Promise<CourseDoc> {
+  if (isDemoUid(uid)) return demoStore.createCourse(profileId, input);
   const id = makeSafeId("course");
   const path = `users/${uid}/profiles/${profileId}/courses/${id}`;
   const payload = {
@@ -222,6 +235,10 @@ export async function updateCourseDoc(
     >
   >
 ): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.updateCourse(profileId, courseId, patch);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}/courses/${courseId}`;
   const clean: Record<string, unknown> = { updatedAt: serverTimestamp() };
   if (patch.title !== undefined) clean.title = trimStr(patch.title, 160);
@@ -246,6 +263,10 @@ export async function updateCourseDoc(
 }
 
 export async function deleteCourseDoc(uid: string, profileId: string, courseId: string): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.deleteCourse(profileId, courseId);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}/courses/${courseId}`;
   try {
     await deleteDoc(doc(db, path));
@@ -260,6 +281,7 @@ export async function listProductions(
   profileId: string,
   courseId: string
 ): Promise<ProductionRecord[]> {
+  if (isDemoUid(uid)) return demoStore.listProductions(profileId, courseId);
   const colPath = `users/${uid}/profiles/${profileId}/courses/${courseId}/productions`;
   try {
     const q = query(
@@ -289,6 +311,7 @@ export async function saveProduction(
     data: Record<string, unknown>;
   }
 ): Promise<ProductionRecord> {
+  if (isDemoUid(uid)) return demoStore.saveProduction(profileId, courseId, input);
   const id = makeSafeId("prod");
   const path = `users/${uid}/profiles/${profileId}/courses/${courseId}/productions/${id}`;
   const payload = {
@@ -321,6 +344,10 @@ export async function updateProductionDoc(
   productionId: string,
   patch: Partial<Pick<ProductionRecord, "title" | "flagged" | "flagReason" | "data">>
 ): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.updateProduction(profileId, courseId, productionId, patch);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}/courses/${courseId}/productions/${productionId}`;
   const clean: Record<string, unknown> = { updatedAt: serverTimestamp() };
   if (patch.title !== undefined) clean.title = trimStr(patch.title, 160);
@@ -340,6 +367,10 @@ export async function deleteProductionDoc(
   courseId: string,
   productionId: string
 ): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.deleteProduction(profileId, courseId, productionId);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}/courses/${courseId}/productions/${productionId}`;
   try {
     await deleteDoc(doc(db, path));
@@ -350,6 +381,7 @@ export async function deleteProductionDoc(
 
 // -------- CONVERSATIONS (AI Professor) --------
 export async function listConversations(uid: string, profileId: string): Promise<ConversationDoc[]> {
+  if (isDemoUid(uid)) return demoStore.listConversations(profileId);
   const colPath = `users/${uid}/profiles/${profileId}/conversations`;
   try {
     const q = query(
@@ -370,6 +402,7 @@ export async function createConversation(
   profileId: string,
   input: { title: string; courseId?: string; chapterLabel?: string; sourceMode: SourceMode; messages?: ChatMessage[] }
 ): Promise<ConversationDoc> {
+  if (isDemoUid(uid)) return demoStore.createConversation(profileId, input);
   const id = makeSafeId("conv");
   const path = `users/${uid}/profiles/${profileId}/conversations/${id}`;
   const payload = {
@@ -397,6 +430,10 @@ export async function updateConversationDoc(
   convId: string,
   patch: Partial<Pick<ConversationDoc, "title" | "sourceMode" | "courseId" | "chapterLabel" | "messages">>
 ): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.updateConversation(profileId, convId, patch);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}/conversations/${convId}`;
   const clean: Record<string, unknown> = { updatedAt: serverTimestamp() };
   if (patch.title !== undefined) clean.title = trimStr(patch.title, 140);
@@ -412,6 +449,10 @@ export async function updateConversationDoc(
 }
 
 export async function deleteConversationDoc(uid: string, profileId: string, convId: string): Promise<void> {
+  if (isDemoUid(uid)) {
+    demoStore.deleteConversation(profileId, convId);
+    return;
+  }
   const path = `users/${uid}/profiles/${profileId}/conversations/${convId}`;
   try {
     await deleteDoc(doc(db, path));
@@ -422,6 +463,7 @@ export async function deleteConversationDoc(uid: string, profileId: string, conv
 
 // -------- PROGRESS & GAP DETECTION --------
 export async function listProgress(uid: string, profileId: string): Promise<ConceptProgress[]> {
+  if (isDemoUid(uid)) return demoStore.listProgress(profileId);
   const colPath = `users/${uid}/profiles/${profileId}/progress`;
   try {
     const q = query(
@@ -443,6 +485,7 @@ export async function recordConceptOutcome(
   existingList: ConceptProgress[],
   input: { concept: string; courseId?: string; subject?: string; isCorrect: boolean }
 ): Promise<ConceptProgress> {
+  if (isDemoUid(uid)) return demoStore.recordConceptOutcome(profileId, input);
   const id = slugifyConcept(input.concept);
   const path = `users/${uid}/profiles/${profileId}/progress/${id}`;
   const prev = existingList.find((p) => p.id === id);

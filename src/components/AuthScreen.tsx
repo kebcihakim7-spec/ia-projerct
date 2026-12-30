@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   browserLocalPersistence,
   browserSessionPersistence,
@@ -22,12 +22,17 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { auth, googleProvider } from "../firebase";
-import authBgImage from "../assets/images/auth_library_deepfocus_4k.jpg";
+import { useTheme } from "../hooks/useTheme";
+import { EtudeLabMark } from "./EtudeLabMark";
+import { ThemeToggle } from "./ThemeToggle";
+import liquidHeroImg from "../assets/images/auth_liquid_glass_hero.jpg";
+import liquidHeroDarkImg from "../assets/images/auth_liquid_glass_dark_4k_1798652388466.jpg";
 
 type AuthMode = "login" | "register";
 
 interface AuthScreenProps {
   onRegisterGuardChange?: (blocked: boolean) => void;
+  onDemoLogin?: (email: string) => void;
 }
 
 function mapFirebaseAuthError(err: unknown): string {
@@ -37,9 +42,9 @@ function mapFirebaseAuthError(err: unknown): string {
       : "";
   switch (code) {
     case "auth/operation-not-allowed":
-      return "Ce mode de connexion n'est pas encore activé dans Firebase Authentication. Utilise Google en attendant ou active-le dans la console Firebase.";
+      return "Ce mode de connexion n'est pas encore activé dans Firebase Authentication.";
     case "auth/email-already-in-use":
-      return "Un compte existe déjà avec cette adresse e-mail. Connecte-toi plutôt.";
+      return "Un compte existe déjà avec cette adresse e-mail.";
     case "auth/invalid-email":
       return "Adresse e-mail invalide.";
     case "auth/weak-password":
@@ -49,68 +54,12 @@ function mapFirebaseAuthError(err: unknown): string {
     case "auth/user-not-found":
       return "E-mail ou mot de passe incorrect.";
     case "auth/too-many-requests":
-      return "Trop de tentatives. Patiente un instant avant de réessayer.";
+      return "Trop de tentatives. Patiente un instant.";
     case "auth/popup-closed-by-user":
-      return "Fenêtre de connexion fermée avant la fin.";
+      return "Fenêtre fermée avant la fin.";
     default:
-      return err instanceof Error ? err.message : "Une erreur est survenue lors de l'authentification.";
+      return err instanceof Error ? err.message : "Erreur d'authentification.";
   }
-}
-
-function EtudeLabLogo() {
-  return (
-    <svg viewBox="0 0 64 56" className="w-12 h-11 shrink-0" aria-hidden="true">
-      {/* Sprouting green leaves */}
-      <path
-        d="M32 30 C30 16, 17 9, 8 10 C8 22, 18 30, 32 30 Z"
-        fill="#4E8A55"
-      />
-      <path
-        d="M32 30 C32 19, 23 13, 12 12"
-        fill="none"
-        stroke="#A4D1A2"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <path
-        d="M32 28 C34 14, 47 5, 58 6 C57 19, 46 28, 32 28 Z"
-        fill="#72B456"
-      />
-      <path
-        d="M32 28 C34 17, 44 10, 54 8"
-        fill="none"
-        stroke="#CBE8B8"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        opacity="0.75"
-      />
-      {/* Open book cover */}
-      <path
-        d="M6 34 C16 32, 26 35, 32 41 C38 35, 48 32, 58 34 L55 50 C45 48, 37 50, 32 54 C27 50, 19 48, 9 50 Z"
-        fill="#1E4D31"
-      />
-      {/* Left cream page */}
-      <path
-        d="M10 31 C19 29, 27 32, 32 38 L32 49 C26 45, 18 44, 10 46 Z"
-        fill="#F4F0E5"
-      />
-      {/* Right cream page */}
-      <path
-        d="M54 31 C45 29, 37 32, 32 38 L32 49 C38 45, 46 44, 54 46 Z"
-        fill="#E9E3D3"
-      />
-      {/* Subtle page lines */}
-      <path
-        d="M15 36 C20 35, 25 36, 29 39 M15 40 C20 39, 25 40, 29 43 M49 36 C44 35, 39 36, 35 39 M49 40 C44 39, 39 40, 35 43"
-        fill="none"
-        stroke="#8B8472"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-    </svg>
-  );
 }
 
 function GoogleIcon() {
@@ -138,13 +87,13 @@ function GoogleIcon() {
 
 function AppleIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-[#1B231E] dark:fill-[#E7EFE9] shrink-0" aria-hidden="true">
       <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
     </svg>
   );
 }
 
-export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
+export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenProps) {
   const [mode, setMode] = useState<AuthMode>("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -152,6 +101,17 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+
+  const { isDark } = useTheme();
+  const prevDarkRef = useRef(isDark);
+  const [igniteKey, setIgniteKey] = useState(0);
+
+  useEffect(() => {
+    if (isDark && !prevDarkRef.current) {
+      setIgniteKey((k) => k + 1);
+    }
+    prevDarkRef.current = isDark;
+  }, [isDark]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -203,6 +163,12 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
+    if (onDemoLogin) {
+      setError(null);
+      setNotice(null);
+      onDemoLogin(email.trim());
+      return;
+    }
     if (!email.trim() || !password) {
       setError("Saisis ton e-mail et ton mot de passe.");
       return;
@@ -239,7 +205,6 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
     setLoading(true);
     setError(null);
     setNotice(null);
-    // Block auto-login so account creation ALWAYS returns strictly to the login form
     onRegisterGuardChange?.(true);
 
     try {
@@ -256,9 +221,7 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
       setConfirmPassword("");
       setEmail(savedEmail);
       setMode("login");
-      setNotice(
-        "Compte créé avec succès ! Connecte-toi maintenant avec tes identifiants. Pense aussi à valider l'e-mail reçu."
-      );
+      setNotice("Compte créé. Connecte-toi avec tes identifiants.");
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {
@@ -271,14 +234,14 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      setError("Indique d'abord ton adresse e-mail pour recevoir le lien de réinitialisation.");
+      setError("Indique d'abord ton adresse e-mail.");
       return;
     }
     setLoading(true);
     setError(null);
     try {
       await sendPasswordResetEmail(auth, email.trim());
-      setNotice("Un e-mail de réinitialisation a été envoyé à " + email.trim() + ".");
+      setNotice("E-mail de réinitialisation envoyé à " + email.trim() + ".");
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {
@@ -287,126 +250,166 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
   };
 
   return (
-    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#2A251F] select-none">
-      {/* Crystal-clear deep-focus sunlit library, open book with mossy roots & lush flowering green tree */}
+    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#D4DAD2] font-sans text-[#1B231E] select-none">
+      {/* Crisp 3D botanical-scientific background (light edition) */}
       <img
-        src={authBgImage}
-        alt="Livre ouvert sur un bureau en bois ensoleillé d'où pousse un arbre verdoyant"
+        src={liquidHeroImg}
+        alt=""
         decoding="sync"
-        className="w-full h-full object-cover object-left lg:object-center pointer-events-none"
+        referrerPolicy="no-referrer"
+        className={`absolute inset-0 w-full h-full object-cover object-[22%_center] lg:object-center pointer-events-none transition-opacity duration-500 ${
+          isDark ? "opacity-0" : "opacity-100"
+        }`}
       />
 
-      {/* Right-aligned translucent warm smoked-glass authentication card */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[3.5vw]">
-        <div className="w-full max-w-[376px] rounded-[20px] bg-[#241E18]/68 backdrop-blur-[6px] border border-white/24 shadow-[0_24px_60px_rgba(18,14,10,0.44)] px-7 py-7 space-y-4 animate-portal-bloom">
-          {/* Brand Logo */}
-          <div className="flex items-center justify-center gap-3 pb-1">
-            <EtudeLabLogo />
-            <div className="leading-tight">
-              <div className="font-display text-[30px] font-bold tracking-tight text-white">
-                Étude Lab
+      {/* Dedicated multi-colored luminous dark-mode companion background with flash ignition */}
+      {isDark && (
+        <div key={igniteKey} className="pointer-events-none absolute inset-0">
+          <img
+            src={liquidHeroDarkImg}
+            alt=""
+            decoding="sync"
+            referrerPolicy="no-referrer"
+            className="animate-dark-ignite absolute inset-0 w-full h-full object-cover object-[22%_center] lg:object-center"
+          />
+
+          {/* Brief luminous power-on flash burst centered over the sculpture */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block animate-auth-flash absolute inset-0 mix-blend-screen"
+            style={{
+              background:
+                "radial-gradient(ellipse 30% 42% at 28% 45%, rgba(255, 250, 232, 0.36) 0%, rgba(110, 205, 255, 0.16) 42%, rgba(72, 200, 128, 0.12) 64%, rgba(0, 0, 0, 0) 82%)",
+            }}
+          />
+
+          {/* Delicate localized ambient glows: yellow flowers, blue DNA, green pines/bonsai/moss orbs/leaves, white crystals */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block animate-auth-glow absolute inset-0 mix-blend-screen"
+            style={{
+              background: [
+                "radial-gradient(circle 10vw at 22.5% 24%, rgba(255, 224, 118, 0.24) 0%, rgba(255, 210, 90, 0) 70%)",
+                "radial-gradient(ellipse 6.5vw 16vw at 36.2% 35%, rgba(100, 195, 255, 0.28) 0%, rgba(80, 175, 255, 0) 72%)",
+                "radial-gradient(ellipse 7vw 10vw at 14% 40%, rgba(68, 222, 122, 0.26) 0%, rgba(46, 180, 96, 0) 72%)",
+                "radial-gradient(ellipse 8vw 9vw at 43% 31%, rgba(68, 218, 124, 0.24) 0%, rgba(46, 180, 96, 0) 72%)",
+                "radial-gradient(circle 4.5vw at 17.5% 75%, rgba(72, 224, 128, 0.26) 0%, rgba(46, 180, 96, 0) 72%)",
+                "radial-gradient(ellipse 10vw 7vw at 29% 82%, rgba(76, 232, 134, 0.24) 0%, rgba(46, 180, 96, 0) 72%)",
+                "radial-gradient(ellipse 18vw 8vw at 29% 63%, rgba(242, 250, 255, 0.22) 0%, rgba(235, 245, 255, 0) 72%)",
+              ].join(", "),
+            }}
+          />
+        </div>
+      )}
+
+      {/* Refined subtle precision drafting grid over the calm right canvas */}
+      <div
+        aria-hidden="true"
+        className="liquid-glass-grid pointer-events-none absolute inset-0"
+      />
+
+      {/* Soft translucent veil only on mobile for legibility — keep desktop fully clear */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[#D4DAD2]/45 lg:bg-transparent dark:bg-[#0A130E]/25 dark:lg:bg-transparent transition-colors"
+      />
+
+      {/* Top-right floating theme switch */}
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeToggle variant="pill" />
+      </div>
+
+      {/* Integrated circular-soft Liquid Glass login vessel */}
+      <div className="absolute inset-0 z-10 flex items-center justify-center lg:justify-end px-5 sm:px-10 lg:pr-[6vw] xl:pr-[7.5vw]">
+        <div className="relative animate-portal-bloom">
+          {/* Outer faint concentric glass ring echoing orbital geometry (cool silver/white, zero gold) */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block pointer-events-none absolute -inset-3.5 rounded-[58px] border border-white/40"
+          />
+
+          <div className="liquid-glass-orb relative w-full max-w-[392px] min-w-[310px] sm:w-[392px] rounded-[46px] px-8 py-8 sm:px-9 sm:py-9 overflow-hidden">
+            {/* Minimal circular brand mark */}
+            <div className="relative flex flex-col items-center text-center mb-6">
+              <div className="w-14 h-14 rounded-full bg-white/55 border border-white/80 shadow-[inset_0_2px_4px_rgba(255,255,255,0.9),0_8px_20px_rgba(14,38,26,0.1)] flex items-center justify-center mb-3">
+                <EtudeLabMark className="w-8 h-7" />
               </div>
-              <div className="text-[11px] text-white/80 font-normal">
-                Votre espace d'apprentissage
+              <h1 className="text-[22px] font-semibold tracking-tight text-[#16201A]">
+                {mode === "login" ? "ÉtudeLab" : "Créer un compte"}
+              </h1>
+            </div>
+
+            {notice && (
+              <div className="relative mb-4 flex items-center gap-2 rounded-full bg-[#145937]/12 border border-[#145937]/25 px-4 py-2 text-xs text-[#0F4329]">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#145937]" />
+                <span>{notice}</span>
               </div>
-            </div>
-          </div>
+            )}
 
-          {/* Section Title */}
-          <h1 className="font-display text-lg font-semibold text-white pt-1">
-            {mode === "login" ? "Connexion" : "Créer un compte"}
-          </h1>
+            {error && (
+              <div className="relative mb-4 rounded-2xl bg-[#7F1D1D]/10 border border-[#7F1D1D]/25 px-4 py-2 text-xs text-[#6B1818] text-center">
+                {error}
+              </div>
+            )}
 
-          {notice && (
-            <div className="flex items-start gap-2 rounded-lg bg-[#1E5637]/80 border border-[#6EE09B]/45 px-3 py-2 text-xs text-white">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#7CF0A8]" />
-              <span className="leading-snug">{notice}</span>
-            </div>
-          )}
-
-          {error && (
-            <div className="rounded-lg bg-[#5A1E1E]/85 border border-[#FCA5A5]/45 px-3 py-2 text-xs text-[#FEE2E2] leading-snug">
-              {error}
-            </div>
-          )}
-
-          <form
-            onSubmit={mode === "login" ? handleLogin : handleRegister}
-            className="space-y-3"
-          >
-            {mode === "register" && (
-              <div className="space-y-1">
-                <label htmlFor="auth-name" className="block text-xs font-medium text-white/90">
-                  Nom complet (optionnel)
-                </label>
+            <form
+              onSubmit={mode === "login" ? handleLogin : handleRegister}
+              className="relative space-y-3"
+            >
+              {mode === "register" && (
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-white/70 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <UserIcon className="w-4 h-4 text-[#435147] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="auth-name"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Votre nom"
-                    className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg bg-white/14 border border-white/30 text-white placeholder:text-white/60 focus:outline-none focus:border-white/70 focus:bg-white/20 transition"
+                    placeholder="Nom complet"
+                    className="liquid-glass-field w-full rounded-full pl-11 pr-4 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                   />
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className="space-y-1">
-              <label htmlFor="auth-email" className="block text-xs font-medium text-white/90">
-                Adresse e-mail
-              </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-white/75 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#435147] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-email"
-                  type="email"
-                  required
+                  type={mode === "login" && onDemoLogin ? "text" : "email"}
+                  required={!(mode === "login" && onDemoLogin)}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="votre.email@etudelab.com"
+                  placeholder="Adresse e-mail"
                   autoComplete="email"
-                  className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg bg-white/14 border border-white/30 text-white placeholder:text-white/60 focus:outline-none focus:border-white/70 focus:bg-white/20 transition"
+                  className="liquid-glass-field w-full rounded-full pl-11 pr-4 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                 />
               </div>
-            </div>
 
-            <div className="space-y-1">
-              <label htmlFor="auth-password" className="block text-xs font-medium text-white/90">
-                Mot de passe
-              </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-white/75 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#435147] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-password"
                   type={showPassword ? "text" : "password"}
-                  required
-                  minLength={6}
+                  required={!(mode === "login" && onDemoLogin)}
+                  minLength={mode === "login" && onDemoLogin ? undefined : 6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="Mot de passe"
                   autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  className="w-full pl-9 pr-9 py-2.5 text-sm rounded-lg bg-white/14 border border-white/30 text-white placeholder:text-white/60 focus:outline-none focus:border-white/70 focus:bg-white/20 transition"
+                  className="liquid-glass-field w-full rounded-full pl-11 pr-11 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white cursor-pointer"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4C5A50] hover:text-[#145937] cursor-pointer transition-colors"
                   aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-            </div>
 
-            {mode === "register" && (
-              <div className="space-y-1">
-                <label htmlFor="auth-confirm" className="block text-xs font-medium text-white/90">
-                  Confirmer le mot de passe
-                </label>
+              {mode === "register" && (
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-white/75 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#435147] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="auth-confirm"
                     type={showPassword ? "text" : "password"}
@@ -414,91 +417,82 @@ export function AuthScreen({ onRegisterGuardChange }: AuthScreenProps) {
                     minLength={6}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••••••"
+                    placeholder="Confirmer le mot de passe"
                     autoComplete="new-password"
-                    className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg bg-white/14 border border-white/30 text-white placeholder:text-white/60 focus:outline-none focus:border-white/70 focus:bg-white/20 transition"
+                    className="liquid-glass-field w-full rounded-full pl-11 pr-4 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                   />
                 </div>
-              </div>
-            )}
+              )}
 
-            {mode === "login" && (
-              <div className="flex items-center justify-between pt-0.5 text-xs text-white/90">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-3.5 h-3.5 rounded border-white/50 bg-transparent accent-[#248A56] cursor-pointer"
-                  />
-                  <span>Se souvenir de moi</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  className="underline underline-offset-2 text-white/85 hover:text-white cursor-pointer"
-                >
-                  Mot de passe oublié ?
-                </button>
-              </div>
-            )}
+              {mode === "login" && (
+                <div className="flex items-center justify-between px-2 pt-0.5 text-xs text-[#3C4940]">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="w-3.5 h-3.5 rounded accent-[#145937] cursor-pointer"
+                    />
+                    <span>Se souvenir</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="hover:text-[#0D3F27] underline underline-offset-2 cursor-pointer transition-colors"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                </div>
+              )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 mt-1 rounded-lg bg-gradient-to-b from-[#2A9860] to-[#1E7C4D] hover:from-[#258B57] hover:to-[#186840] text-white text-sm font-semibold shadow-[0_6px_18px_rgba(30,124,77,0.36)] transition-all disabled:opacity-60 cursor-pointer"
-            >
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>
-                {loading
-                  ? mode === "login"
-                    ? "Connexion…"
-                    : "Création du compte…"
-                  : mode === "login"
-                    ? "Se connecter"
-                    : "Créer mon compte"}
-              </span>
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full py-3 px-5 mt-2 bg-gradient-to-b from-[#17623D] to-[#0E4228] hover:from-[#145635] hover:to-[#0B3520] text-[#F7FAF8] text-sm font-medium shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_10px_24px_rgba(13,63,39,0.28)] transition-all disabled:opacity-60 cursor-pointer"
+              >
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>
+                  {loading
+                    ? mode === "login"
+                      ? "Connexion…"
+                      : "Création…"
+                    : mode === "login"
+                      ? "Se connecter"
+                      : "Créer mon compte"}
+                </span>
+              </button>
+            </form>
 
-          {/* Switch between Login & Register */}
-          <p className="text-center text-xs text-white/85">
-            {mode === "login" ? "Pas encore de compte ? " : "Déjà un compte ? "}
-            <button
-              type="button"
-              onClick={() => switchMode(mode === "login" ? "register" : "login")}
-              className="font-semibold text-[#6EE09B] hover:text-[#98F0B9] underline underline-offset-2 cursor-pointer"
-            >
-              {mode === "login" ? "Créer un compte" : "Se connecter"}
-            </button>
-          </p>
+            <div className="relative mt-5 flex items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={loading}
+                className="liquid-glass-btn flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-medium text-[#1B231E] transition disabled:opacity-60 cursor-pointer"
+              >
+                <GoogleIcon />
+                <span>Google</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleAppleLogin}
+                disabled={loading}
+                className="liquid-glass-btn flex-1 inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-medium text-[#1B231E] transition disabled:opacity-60 cursor-pointer"
+              >
+                <AppleIcon />
+                <span>Apple</span>
+              </button>
+            </div>
 
-          {/* Social sign-in divider */}
-          <div className="flex items-center gap-3 text-[11px] text-white/75 pt-0.5">
-            <span className="h-px flex-1 bg-white/25" />
-            <span>Ou se connecter avec</span>
-            <span className="h-px flex-1 bg-white/25" />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white/12 hover:bg-white/20 border border-white/28 text-white text-xs font-medium transition disabled:opacity-60 cursor-pointer"
-            >
-              <GoogleIcon />
-              <span>Google</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleAppleLogin}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white/12 hover:bg-white/20 border border-white/28 text-white text-xs font-medium transition disabled:opacity-60 cursor-pointer"
-            >
-              <AppleIcon />
-              <span>Apple</span>
-            </button>
+            <p className="relative mt-4 text-center text-xs text-[#3C4940]">
+              <button
+                type="button"
+                onClick={() => switchMode(mode === "login" ? "register" : "login")}
+                className="font-medium text-[#145937] hover:text-[#0D3F27] underline underline-offset-2 cursor-pointer transition-colors"
+              >
+                {mode === "login" ? "Créer un compte" : "Déjà un compte ? Se connecter"}
+              </button>
+            </p>
           </div>
         </div>
       </div>

@@ -32,6 +32,13 @@ import {
   updateProductionDoc,
   updateProfileDoc,
 } from "./services/firestoreService";
+import {
+  clearDemoSession,
+  createDemoSession,
+  getDemoSession,
+  isDemoUid,
+  type DemoSession,
+} from "./services/demoStore";
 import { SAMPLE_COURSE_SEEDS } from "./data/sampleCourses";
 import type {
   ConceptProgress,
@@ -81,16 +88,16 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F4EFE6] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#FFFDF8] border border-[#DFBEBE] rounded-2xl p-6 space-y-3 shadow-[0_8px_28px_rgba(35,28,21,0.08)]">
+        <div className="min-h-screen bg-[#D5DCD3] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-[#F6F9F6] border border-[#DFBEBE] rounded-2xl p-6 space-y-3 shadow-[0_8px_28px_rgba(35,28,21,0.08)]">
             <h1 className="text-lg font-bold text-[#8E2424]">Une erreur est survenue</h1>
-            <p className="text-xs text-[#4A3E32] break-words font-mono bg-[#FBF2F2] p-3 rounded-lg">
+            <p className="text-xs text-[#2E3C33] break-words font-mono bg-[#FBF2F2] p-3 rounded-lg">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-lg bg-[#1E7C4D] hover:bg-[#186840] text-white text-xs font-medium cursor-pointer"
+              className="px-4 py-2 rounded-full lg-btn-primary text-white text-xs font-medium cursor-pointer"
             >
               Recharger l'application
             </button>
@@ -112,7 +119,7 @@ const STUDIO_TABS: Array<{ id: StudioTool; label: string; icon: typeof Sparkles 
 ];
 
 function ÉtudeLabShell() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | DemoSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   const [profiles, setProfiles] = useState<StudyProfile[]>([]);
@@ -145,8 +152,79 @@ function ÉtudeLabShell() {
   const activeProfile = profiles.find((p) => p.id === activeProfileId) || profiles[0] || null;
   const activeCourse = courses.find((c) => c.id === activeCourseId) || courses[0] || null;
 
-  // Auth listener
+  const loadAccountProfiles = useCallback(async (uid: string) => {
+    setGlobalError(null);
+    setProfilesLoaded(false);
+    setEnteredWorkspace(false);
+    try {
+      let list = await listProfiles(uid);
+      if (list.length === 0) {
+        const def = await createProfile(uid, {
+          name: "Mon parcours principal",
+          studyLevel: "Université / Licence",
+          specialty: "Intelligence artificielle",
+          institution: "",
+          language: "Français",
+          pedagogicalLevel: "Intermédiaire",
+          learningStyle: "Mixte",
+          depth: "Normal",
+          helpLevel: "Indices progressifs",
+          rhythm: "Révision régulière",
+          goals: "Comprendre mes cours et préparer mes examens",
+          archived: false,
+          isDefault: true,
+          subjects: ["Intelligence artificielle", "Biologie moléculaire", "Physique"],
+        });
+        list = [def];
+      }
+      setProfiles(list);
+      const preferred = list.find((p) => p.isDefault && !p.archived) || list[0];
+      setActiveProfileId(preferred.id);
+    } catch (err) {
+      setGlobalError(err instanceof Error ? err.message : "Erreur de chargement du compte.");
+    } finally {
+      setProfilesLoaded(true);
+    }
+  }, []);
+
+  const handleDemoLogin = useCallback(
+    async (rawEmail: string) => {
+      const session = createDemoSession(rawEmail);
+      setUser(session);
+      setAuthReady(true);
+      await loadAccountProfiles(session.uid);
+    },
+    [loadAccountProfiles]
+  );
+
+  const handleSignOut = useCallback(async () => {
+    if (user && isDemoUid(user.uid)) {
+      clearDemoSession();
+      setUser(null);
+      setProfiles([]);
+      setProfilesLoaded(false);
+      setEnteredWorkspace(false);
+      setActiveProfileId("");
+      setCourses([]);
+      setActiveCourseId("");
+      setProductions([]);
+      setConversations([]);
+      setProgress([]);
+      return;
+    }
+    await signOut(auth);
+  }, [user]);
+
+  // Auth listener (supports persisted local demo session without weakening Firebase auth)
   useEffect(() => {
+    const existingDemo = getDemoSession();
+    if (existingDemo) {
+      setUser(existingDemo);
+      setAuthReady(true);
+      void loadAccountProfiles(existingDemo.uid);
+      return;
+    }
+
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (blockAutoLoginRef.current) {
         setAuthReady(true);
@@ -167,41 +245,10 @@ function ÉtudeLabShell() {
         return;
       }
 
-      setGlobalError(null);
-      setProfilesLoaded(false);
-      setEnteredWorkspace(false);
-      try {
-        let list = await listProfiles(u.uid);
-        if (list.length === 0) {
-          const def = await createProfile(u.uid, {
-            name: "Mon parcours principal",
-            studyLevel: "Université / Licence",
-            specialty: "Intelligence artificielle",
-            institution: "",
-            language: "Français",
-            pedagogicalLevel: "Intermédiaire",
-            learningStyle: "Mixte",
-            depth: "Normal",
-            helpLevel: "Indices progressifs",
-            rhythm: "Révision régulière",
-            goals: "Comprendre mes cours et préparer mes examens",
-            archived: false,
-            isDefault: true,
-            subjects: ["Intelligence artificielle", "Biologie moléculaire", "Physique"],
-          });
-          list = [def];
-        }
-        setProfiles(list);
-        const preferred = list.find((p) => p.isDefault && !p.archived) || list[0];
-        setActiveProfileId(preferred.id);
-      } catch (err) {
-        setGlobalError(err instanceof Error ? err.message : "Erreur de chargement du compte.");
-      } finally {
-        setProfilesLoaded(true);
-      }
+      await loadAccountProfiles(u.uid);
     });
     return () => unsub();
-  }, []);
+  }, [loadAccountProfiles]);
 
   // Strict profile isolation: whenever activeProfileId changes, wipe & reload all profile-scoped collections
   useEffect(() => {
@@ -350,8 +397,8 @@ function ÉtudeLabShell() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F4EFE6] flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E7C4D]" />
+      <div className="min-h-screen bg-[#D5DCD3] flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[#145937]" />
       </div>
     );
   }
@@ -362,14 +409,15 @@ function ÉtudeLabShell() {
         onRegisterGuardChange={(blocked) => {
           blockAutoLoginRef.current = blocked;
         }}
+        onDemoLogin={handleDemoLogin}
       />
     );
   }
 
   if (!profilesLoaded) {
     return (
-      <div className="min-h-screen bg-[#F4EFE6] flex items-center justify-center gap-2 text-sm text-[#635748]">
-        <Loader2 className="w-5 h-5 animate-spin text-[#1E7C4D]" />
+      <div className="min-h-screen etudelab-canvas flex items-center justify-center gap-2 text-sm text-[#4B5950]">
+        <Loader2 className="w-5 h-5 animate-spin text-[#145937]" />
         <span>Ouverture de votre espace Étude Lab…</span>
       </div>
     );
@@ -381,6 +429,7 @@ function ÉtudeLabShell() {
       <ProfileHomeView
         userDisplayName={user.displayName || ""}
         userEmail={user.email || ""}
+        userPhotoURL={"photoURL" in user && user.photoURL ? user.photoURL : ""}
         profiles={profiles}
         onEnterProfile={(id) => {
           setActiveProfileId(id);
@@ -408,7 +457,7 @@ function ÉtudeLabShell() {
             setActiveProfileId(next[0].id);
           }
         }}
-        onSignOut={() => signOut(auth)}
+        onSignOut={handleSignOut}
       />
     );
   }
@@ -427,8 +476,8 @@ function ÉtudeLabShell() {
 
   if (!activeProfile) {
     return (
-      <div className="min-h-screen bg-[#F4EFE6] flex items-center justify-center gap-2 text-sm text-[#635748]">
-        <Loader2 className="w-5 h-5 animate-spin text-[#1E7C4D]" />
+      <div className="min-h-screen bg-[#D5DCD3] flex items-center justify-center gap-2 text-sm text-[#4B5950]">
+        <Loader2 className="w-5 h-5 animate-spin text-[#145937]" />
         <span>Chargement du profil…</span>
       </div>
     );
@@ -441,7 +490,7 @@ function ÉtudeLabShell() {
       courseCount={courses.length}
       onSelectNav={(next) => setNav(next)}
       onSwitchProfileHome={() => setEnteredWorkspace(false)}
-      onSignOut={() => signOut(auth)}
+      onSignOut={handleSignOut}
     >
       {globalError && (
         <div className="mb-5 px-4 py-2.5 rounded-xl bg-[#FBF2F2] border border-[#E5B8B8] text-xs text-[#8E2424]">
@@ -450,8 +499,8 @@ function ÉtudeLabShell() {
       )}
 
       {loadingProfileData ? (
-        <div className="py-24 flex items-center justify-center gap-2 text-sm text-[#635748]">
-          <Loader2 className="w-5 h-5 animate-spin text-[#1E7C4D]" />
+        <div className="py-24 flex items-center justify-center gap-2 text-sm text-[#4B5950]">
+          <Loader2 className="w-5 h-5 animate-spin text-[#145937]" />
           <span>Chargement de l’espace « {activeProfile.name} »…</span>
         </div>
       ) : (
@@ -478,6 +527,10 @@ function ÉtudeLabShell() {
                   await updateCourseDoc(user.uid, activeProfile.id, c.id, { tags });
                   setCourses((prev) => prev.map((x) => (x.id === c.id ? { ...x, tags } : x)));
                 }}
+                onUpdateSubject={async (c, subject) => {
+                  await updateCourseDoc(user.uid, activeProfile.id, c.id, { subject });
+                  setCourses((prev) => prev.map((x) => (x.id === c.id ? { ...x, subject } : x)));
+                }}
                 onDeleteCourse={async (id) => {
                   await deleteCourseDoc(user.uid, activeProfile.id, id);
                   const next = courses.filter((c) => c.id !== id);
@@ -499,17 +552,17 @@ function ÉtudeLabShell() {
             {nav === "studio" && (
               <div className="space-y-5">
                 {!activeCourse ? (
-                  <div className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-10 text-center space-y-3">
-                    <h2 className="font-display text-lg font-semibold text-[#231C15]">
+                  <div className="lg-panel rounded-[28px] p-10 text-center space-y-3">
+                    <h2 className="font-display text-lg font-semibold text-[#16201A]">
                       Aucun cours sélectionné
                     </h2>
-                    <p className="text-sm text-[#635748]">
+                    <p className="text-sm text-[#4B5950]">
                       Importez un cours ou chargez les 3 cours d’exemple depuis la bibliothèque pour ouvrir le studio.
                     </p>
                     <button
                       type="button"
                       onClick={() => setNav("library")}
-                      className="px-4 py-2 rounded-xl bg-[#1E7C4D] hover:bg-[#186840] text-white text-xs font-semibold cursor-pointer"
+                      className="px-4 py-2 rounded-full lg-btn-primary text-white text-xs font-semibold cursor-pointer"
                     >
                       Aller à la bibliothèque
                     </button>
@@ -517,13 +570,13 @@ function ÉtudeLabShell() {
                 ) : (
                   <>
                     {/* Studio workspace bar */}
-                    <div className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-4 space-y-3 shadow-[0_2px_10px_rgba(35,28,21,0.04)]">
+                    <div className="lg-panel rounded-[28px] p-4 space-y-3 shadow-[0_2px_10px_rgba(35,28,21,0.04)]">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-2.5 text-xs">
                           <select
                             value={activeCourse.id}
                             onChange={(e) => setActiveCourseId(e.target.value)}
-                            className="border border-[#DFD5C5] rounded-lg px-3 py-1.5 font-semibold text-[#231C15] bg-[#FFFDF8] max-w-[280px] focus:outline-none focus:border-[#1E7C4D]"
+                            className="border border-[#C5D0C7] rounded-full px-4 py-1.5 font-medium text-[#16201A] liquid-glass-field max-w-[280px] focus:outline-none focus:border-[#145937]"
                           >
                             {courses.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -535,7 +588,7 @@ function ÉtudeLabShell() {
                           <select
                             value={scopeKey}
                             onChange={(e) => setScopeKey(e.target.value)}
-                            className="border border-[#DFD5C5] rounded-lg px-2.5 py-1.5 bg-[#F8F4EC] text-[#4A3E32] focus:outline-none focus:border-[#1E7C4D]"
+                            className="border border-[#C5D0C7] rounded-full px-4 py-1.5 liquid-glass-field text-[#2E3C33] focus:outline-none focus:border-[#145937]"
                           >
                             <option value="full">Périmètre : Cours complet</option>
                             {(activeCourse.sections || []).map((sec) => (
@@ -548,14 +601,14 @@ function ÉtudeLabShell() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                          <div className="flex items-center gap-1 rounded-lg border border-[#DFD5C5] bg-[#F8F4EC] p-0.5 text-xs">
+                          <div className="flex items-center gap-1 rounded-full liquid-glass-btn p-1 text-xs">
                             <button
                               type="button"
                               onClick={() => setSourceMode("course_plus_general")}
-                              className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap cursor-pointer ${
                                 sourceMode === "course_plus_general"
-                                  ? "bg-[#1E7C4D] text-white"
-                                  : "text-[#635748] hover:text-[#231C15]"
+                                  ? "lg-btn-primary text-white"
+                                  : "text-[#4B5950] hover:text-[#16201A]"
                               }`}
                             >
                               Cours + compléments
@@ -563,10 +616,10 @@ function ÉtudeLabShell() {
                             <button
                               type="button"
                               onClick={() => setSourceMode("course_only")}
-                              className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap cursor-pointer ${
                                 sourceMode === "course_only"
-                                  ? "bg-[#1E7C4D] text-white"
-                                  : "text-[#635748] hover:text-[#231C15]"
+                                  ? "lg-btn-primary text-white"
+                                  : "text-[#4B5950] hover:text-[#16201A]"
                               }`}
                             >
                               Strictement mon cours
@@ -581,11 +634,11 @@ function ÉtudeLabShell() {
                           value={customExcerpt}
                           onChange={(e) => setCustomExcerpt(e.target.value)}
                           placeholder="Collez ici le paragraphe ou la formule sur laquelle les outils doivent se concentrer…"
-                          className="w-full border border-[#DFD5C5] bg-[#F8F4EC] rounded-lg px-3 py-2 text-xs text-[#231C15] focus:outline-none focus:border-[#1E7C4D]"
+                          className="w-full border border-[#C5D0C7] bg-[#EBF0EC] rounded-lg px-3 py-2 text-xs text-[#16201A] focus:outline-none focus:border-[#145937]"
                         />
                       )}
 
-                      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#ECE4D6]">
+                      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#D9E2DB]">
                         {STUDIO_TABS.map((t) => {
                           const Icon = t.icon;
                           const active = studioTool === t.id;
@@ -594,10 +647,10 @@ function ÉtudeLabShell() {
                               key={t.id}
                               type="button"
                               onClick={() => setStudioTool(t.id)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
                                 active
-                                  ? "bg-[#E6F2EA] text-[#175938]"
-                                  : "text-[#635748] hover:bg-[#EFE8DC] hover:text-[#231C15]"
+                                  ? "bg-[#DDEAE1] text-[#0E4228]"
+                                  : "text-[#4B5950] hover:bg-[#E2EAE4] hover:text-[#16201A]"
                               }`}
                             >
                               <Icon className="w-3.5 h-3.5" />
@@ -706,13 +759,13 @@ function ÉtudeLabShell() {
                     )}
 
                     {studioTool === "notes" && (
-                      <div className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-6 space-y-3">
+                      <div className="lg-panel rounded-[28px] p-6 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div>
-                            <h3 className="font-display text-base font-semibold text-[#231C15]">
+                            <h3 className="font-display text-base font-semibold text-[#16201A]">
                               Notes personnelles — {activeCourse.title}
                             </h3>
-                            <p className="text-xs text-[#635748]">
+                            <p className="text-xs text-[#4B5950]">
                               Synchronisées dans Firestore pour ce profil uniquement.
                             </p>
                           </div>
@@ -720,7 +773,7 @@ function ÉtudeLabShell() {
                             type="button"
                             onClick={handleSaveNotes}
                             disabled={notesSaving}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E7C4D] hover:bg-[#186840] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                           >
                             <Save className="w-3.5 h-3.5" />
                             {notesSaving ? "Sauvegarde…" : notesSaved ? "Enregistré" : "Enregistrer"}
@@ -734,7 +787,7 @@ function ÉtudeLabShell() {
                             setNotesSaved(false);
                           }}
                           placeholder="Écrivez ici vos propres synthèses, questions ou rappels importants…"
-                          className="w-full border border-[#DFD5C5] bg-[#F8F4EC] rounded-xl p-3.5 text-sm leading-relaxed text-[#231C15] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8]"
+                          className="w-full border border-[#C5D0C7] bg-[#EBF0EC] rounded-xl p-3.5 text-sm leading-relaxed text-[#16201A] focus:outline-none focus:border-[#145937] focus:bg-[#F6F9F6]"
                         />
                       </div>
                     )}
@@ -770,7 +823,7 @@ function ÉtudeLabShell() {
             )}
 
             {nav === "lab3d" && !activeCourse && (
-              <div className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-10 text-center text-sm text-[#635748]">
+              <div className="lg-panel rounded-[28px] p-10 text-center text-sm text-[#4B5950]">
                 Ajoutez ou sélectionnez d’abord un cours dans la bibliothèque pour utiliser le Lab 3D.
               </div>
             )}
@@ -786,7 +839,7 @@ function ÉtudeLabShell() {
             )}
 
             {nav === "videos" && !activeCourse && (
-              <div className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-10 text-center text-sm text-[#635748]">
+              <div className="lg-panel rounded-[28px] p-10 text-center text-sm text-[#4B5950]">
                 Ajoutez ou sélectionnez d’abord un cours dans la bibliothèque pour accéder aux vidéos.
               </div>
             )}

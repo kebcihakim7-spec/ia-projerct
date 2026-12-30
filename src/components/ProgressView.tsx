@@ -96,10 +96,10 @@ export function ProgressView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-[#16201A]">
             Progression & préparation d'examen — {profile.name}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#58675D] mt-0.5">
             Indicateurs pédagogiques isolés pour ce profil. Ils ne prétendent pas mesurer ton niveau réel, mais guident tes révisions.
           </p>
         </div>
@@ -107,46 +107,46 @@ export function ProgressView({
 
       {/* Mastery overview cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
+        <div className="lg-subcard rounded-[22px] p-4">
+          <div className="text-xs text-[#58675D] flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             Notions maîtrisées
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{mastered.length}</div>
+          <div className="text-2xl font-bold text-[#16201A] mt-1 tabular-nums">{mastered.length}</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4 text-blue-600" />
+        <div className="lg-subcard rounded-[22px] p-4">
+          <div className="text-xs text-[#58675D] flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4 text-[#145937]" />
             En cours d'acquisition
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{learning.length}</div>
+          <div className="text-2xl font-bold text-[#16201A] mt-1 tabular-nums">{learning.length}</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
+        <div className="lg-subcard rounded-[22px] p-4">
+          <div className="text-xs text-[#58675D] flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-[#3D5D4C]" />
             Difficultés confirmées
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{weak.length}</div>
+          <div className="text-2xl font-bold text-[#16201A] mt-1 tabular-nums">{weak.length}</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-indigo-600" />
+        <div className="lg-subcard rounded-[22px] p-4">
+          <div className="text-xs text-[#58675D] flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-[#1C4D40]" />
             Cours à revoir aujourd'hui
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{dueCourses.length}</div>
+          <div className="text-2xl font-bold text-[#16201A] mt-1 tabular-nums">{dueCourses.length}</div>
         </div>
       </div>
 
       {/* Gap detection & spaced repetition */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <Target className="w-4 h-4 text-amber-600" />
+        <section className="lg-subcard rounded-[22px] p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-[#16201A] flex items-center gap-2">
+            <Target className="w-4 h-4 text-[#3D5D4C]" />
             Détection des lacunes (erreurs répétées vs isolées)
           </h3>
 
           {weak.length === 0 && isolatedSlips.length === 0 ? (
-            <p className="text-xs text-slate-500 py-4">
+            <p className="text-xs text-[#58675D] py-4">
               Fais un quiz dans un cours pour activer le suivi automatique des notions maîtrisées et à revoir.
             </p>
           ) : (
@@ -154,11 +154,11 @@ export function ProgressView({
               {weak.map((p) => (
                 <div
                   key={p.id}
-                  className="border border-amber-200 bg-amber-50/60 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  className="border border-[#B9C8BF] bg-[#E7ECE9]/60 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
                   <div>
-                    <div className="font-semibold text-amber-950">{p.concept}</div>
-                    <div className="text-amber-800 mt-0.5">
+                    <div className="font-semibold text-[#223B2F]">{p.concept}</div>
+                    <div className="text-[#2D4639] mt-0.5">
                       Difficulté confirmée · {p.errorCount} erreur(s) sur {p.attempts} tentative(s)
                       {p.subject ? ` · ${p.subject}` : ""}
                     </div>
@@ -167,7 +167,7 @@ export function ProgressView({
                     <button
                       type="button"
                       onClick={() => onStartTargetedQuiz(p.courseId!)}
-                      className="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-medium whitespace-nowrap"
+                      className="px-2.5 py-1 rounded bg-[#145937] hover:bg-[#0F472B] rounded-full text-white font-medium whitespace-nowrap"
                     >
                       Quiz ciblé
                     </button>
@@ -176,15 +176,15 @@ export function ProgressView({
               ))}
 
               {isolatedSlips.length > 0 && (
-                <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                  <div className="text-[11px] font-medium text-slate-500">
+                <div className="pt-2 border-t border-white/55 space-y-1.5">
+                  <div className="text-[11px] font-medium text-[#58675D]">
                     Erreurs isolées (1 seule fois, à simplement surveiller) :
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {isolatedSlips.map((p) => (
                       <span
                         key={p.id}
-                        className="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                        className="px-2.5 py-1 rounded-md border border-white/68 bg-white/48 text-xs text-[#2D3C33]"
                       >
                         {p.concept}
                       </span>
@@ -196,25 +196,25 @@ export function ProgressView({
           )}
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-blue-700" />
+        <section className="lg-subcard rounded-[22px] p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-[#16201A] flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#145937]" />
             Répétition espacée & bilan par matière
           </h3>
 
           {dueCourses.length > 0 && (
-            <div className="space-y-2 pb-2 border-b border-slate-100">
-              <div className="text-[11px] font-semibold text-blue-700">À revoir aujourd'hui</div>
+            <div className="space-y-2 pb-2 border-b border-white/55">
+              <div className="text-[11px] font-semibold text-[#145937]">À revoir aujourd'hui</div>
               {dueCourses.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-2 text-xs border border-blue-200 bg-blue-50/50 rounded-lg px-3 py-2"
+                  className="flex items-center justify-between gap-2 text-xs border border-[#B6CEC0] bg-[#E2ECE5]/50 rounded-lg px-3 py-2"
                 >
-                  <span className="font-medium text-slate-900 truncate">{c.title}</span>
+                  <span className="font-medium text-[#16201A] truncate">{c.title}</span>
                   <button
                     type="button"
                     onClick={() => onOpenCourse(c.id)}
-                    className="text-blue-700 font-medium hover:underline whitespace-nowrap"
+                    className="text-[#145937] font-medium hover:underline whitespace-nowrap"
                   >
                     Ouvrir
                   </button>
@@ -224,21 +224,21 @@ export function ProgressView({
           )}
 
           {subjectStats.length === 0 ? (
-            <p className="text-xs text-slate-500">Ajoute un cours pour voir la répartition par matière.</p>
+            <p className="text-xs text-[#58675D]">Ajoute un cours pour voir la répartition par matière.</p>
           ) : (
             <div className="space-y-2">
               {subjectStats.map((st) => (
                 <div
                   key={st.subject}
-                  className="flex items-center justify-between gap-2 text-xs border border-slate-200 rounded-lg px-3 py-2"
+                  className="flex items-center justify-between gap-2 text-xs border border-white/68 rounded-lg px-3 py-2"
                 >
                   <div>
-                    <div className="font-medium text-slate-900">{st.subject}</div>
-                    <div className="text-slate-500">
+                    <div className="font-medium text-[#16201A]">{st.subject}</div>
+                    <div className="text-[#58675D]">
                       {st.courseCount} cours · {st.weakCount} lacune(s) confirmée(s)
                     </div>
                   </div>
-                  <div className="font-semibold text-slate-800 tabular-nums">
+                  <div className="font-semibold text-[#1E2B23] tabular-nums">
                     {st.accuracy !== null ? `${st.accuracy}%` : "—"}
                   </div>
                 </div>
@@ -249,13 +249,13 @@ export function ProgressView({
       </div>
 
       {/* 1-Click Exam Prep Wizard */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <section className="lg-subcard rounded-[22px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-[#16201A]">
               Assistant de préparation d'examen en 1 clic
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#58675D] mt-0.5">
               Génère un plan structuré en 4 phases à partir des cours et des lacunes de ce profil.
             </p>
           </div>
@@ -263,7 +263,7 @@ export function ProgressView({
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-2 bg-white"
             >
               <option value="">Toutes les matières</option>
               {Array.from(new Set([...profile.subjects, ...courses.map((c) => c.subject)])).map((s) => (
@@ -276,13 +276,13 @@ export function ProgressView({
               type="date"
               value={examDate}
               onChange={(e) => setExamDate(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-2 bg-white"
             />
             <button
               type="button"
               onClick={handleBuildPlan}
               disabled={planning}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full lg-btn-primary disabled:opacity-50 text-white font-medium whitespace-nowrap"
             >
               {planning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               Générer le plan
@@ -297,23 +297,23 @@ export function ProgressView({
         )}
 
         {examPlan && (
-          <div className="space-y-4 pt-2 border-t border-slate-200">
+          <div className="space-y-4 pt-2 border-t border-white/68">
             <div>
-              <h4 className="text-sm font-bold text-slate-900">{examPlan.title}</h4>
-              <p className="text-xs text-slate-600 mt-0.5">{examPlan.strategySummary}</p>
+              <h4 className="text-sm font-bold text-[#16201A]">{examPlan.title}</h4>
+              <p className="text-xs text-[#46554C] mt-0.5">{examPlan.strategySummary}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               {examPlan.steps.map((step, i) => (
-                <div key={i} className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2 text-xs">
-                  <div className="font-semibold text-blue-700">{step.phase}</div>
-                  <div className="font-semibold text-slate-900">{step.focus}</div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700">
+                <div key={i} className="border border-white/68 rounded-xl p-3.5 bg-white/45 space-y-2 text-xs">
+                  <div className="font-semibold text-[#145937]">{step.phase}</div>
+                  <div className="font-semibold text-[#16201A]">{step.focus}</div>
+                  <ul className="list-disc pl-4 space-y-1 text-[#2D3C33]">
                     {step.actions.map((a, idx) => (
                       <li key={idx}>{a}</li>
                     ))}
                   </ul>
-                  <div className="pt-1 text-[11px] text-slate-500">
-                    Outil recommandé : <strong className="text-slate-700">{step.recommendedTool}</strong>
+                  <div className="pt-1 text-[11px] text-[#58675D]">
+                    Outil recommandé : <strong className="text-[#2D3C33]">{step.recommendedTool}</strong>
                   </div>
                 </div>
               ))}

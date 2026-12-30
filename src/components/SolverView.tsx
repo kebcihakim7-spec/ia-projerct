@@ -95,11 +95,11 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <div className="lg-subcard rounded-[22px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Correcteur intelligent d'exercices</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="text-lg font-bold text-[#16201A]">Correcteur intelligent d'exercices</h2>
+            <p className="text-xs text-[#58675D] mt-0.5">
               5 niveaux d'aide progressive — import par photo/PDF ou texte, vérification de ta tentative et exercice analogue.
             </p>
           </div>
@@ -107,7 +107,7 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
             >
               <option value="">Sans cours lié</option>
               {courses.map((c) => (
@@ -119,7 +119,7 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
             <select
               value={sourceMode}
               onChange={(e) => setSourceMode(e.target.value as SourceMode)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+              className="border border-white/75 rounded-lg px-2.5 py-1.5 bg-white"
             >
               <option value="course_plus_general">Cours + compléments</option>
               <option value="course_only">Strictement mon cours</option>
@@ -135,19 +135,19 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
               onClick={() => setHelpMode(m.id)}
               className={`text-left p-2.5 rounded-lg border text-xs transition ${
                 helpMode === m.id
-                  ? "border-blue-600 bg-blue-50 text-blue-950"
-                  : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                  ? "border-[#145937] bg-[#E4EEE7] text-[#0D3F27]"
+                  : "border-white/68 bg-white hover:bg-white/48 text-[#2D3C33]"
               }`}
             >
               <div className="font-semibold">{m.label}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{m.desc}</div>
+              <div className="text-[11px] text-[#58675D] mt-0.5 leading-snug">{m.desc}</div>
             </button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-700 block">
+            <label className="text-xs font-semibold text-[#2D3C33] block">
               Énoncé de l'exercice
             </label>
             <textarea
@@ -155,11 +155,11 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
               onChange={(e) => setQuestion(e.target.value)}
               rows={5}
               placeholder="Colle ici l'énoncé (maths, physique, informatique, économie, langues…) ou importe une photo."
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+              className="w-full border border-white/75 rounded-lg px-3 py-2 text-sm"
             />
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-700 block">
+            <label className="text-xs font-semibold text-[#2D3C33] block">
               Ta tentative de résolution (recommandé)
             </label>
             <textarea
@@ -167,14 +167,14 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
               onChange={(e) => setStudentAttempt(e.target.value)}
               rows={5}
               placeholder="Écris tes étapes ou ta réponse pour que l'IA repère exactement l'erreur."
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+              className="w-full border border-white/75 rounded-lg px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 hover:bg-slate-50 text-xs text-slate-700 cursor-pointer">
-            <Upload className="w-4 h-4 text-slate-500" />
+          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-white/75 hover:bg-white/48 text-xs text-[#2D3C33] cursor-pointer">
+            <Upload className="w-4 h-4 text-[#58675D]" />
             <span>{file ? file.name : "Importer une photo ou un PDF de l'exercice (manuscrit ou imprimé)"}</span>
             <input
               type="file"
@@ -187,7 +187,7 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
             type="button"
             onClick={handleSolve}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Analyser et corriger
@@ -202,14 +202,14 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
       </div>
 
       {result && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+        <div className="lg-subcard rounded-[22px] p-6 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/68 pb-3">
             <div>
-              <div className="text-xs font-medium text-blue-700">
+              <div className="text-xs font-medium text-[#145937]">
                 Mode : {HELP_MODES.find((m) => m.id === helpMode)?.label || helpMode}
                 {result.usedGeneralKnowledge ? " · Inclut des connaissances générales" : ""}
               </div>
-              <h3 className="text-base font-bold text-slate-900 mt-0.5">{result.problemSummary}</h3>
+              <h3 className="text-base font-bold text-[#16201A] mt-0.5">{result.problemSummary}</h3>
             </div>
             <div className="flex items-center gap-2">
               {selectedCourse && onSaveProduction && (
@@ -217,7 +217,7 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
                   type="button"
                   onClick={handleSave}
                   disabled={savedNotice}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/75 text-xs font-medium hover:bg-white/48 disabled:opacity-60"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {savedNotice ? "Sauvegardé" : "Enregistrer dans le cours"}
@@ -229,7 +229,7 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
                 className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs border ${
                   flagged
                     ? "border-red-300 bg-red-50 text-red-700 font-medium"
-                    : "border-slate-300 text-slate-600 hover:bg-slate-50"
+                    : "border-white/75 text-[#46554C] hover:bg-white/48"
                 }`}
               >
                 <Flag className="w-3.5 h-3.5" />
@@ -239,7 +239,7 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
           </div>
 
           {result.uncertainties && result.uncertainties.length > 0 && (
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-start gap-2">
+            <div className="rounded-lg bg-[#E7ECE9] border border-[#B9C8BF] p-3 text-xs text-[#263C31] flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <strong>Passages incertains ou peu lisibles :</strong>{" "}
@@ -249,8 +249,8 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
           )}
 
           {result.attemptFeedback && (
-            <div className="rounded-lg bg-blue-50/70 border border-blue-200 p-3.5 text-sm text-slate-800">
-              <strong className="text-blue-900">Analyse de ta démarche : </strong>
+            <div className="rounded-lg bg-[#E2ECE5]/70 border border-[#B6CEC0] p-3.5 text-sm text-[#1E2B23]">
+              <strong className="text-[#0D3F27]">Analyse de ta démarche : </strong>
               {result.attemptFeedback}
             </div>
           )}
@@ -258,13 +258,13 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
           {result.steps.length > 0 && (
             <div className="space-y-2.5">
               {result.steps.map((st, idx) => (
-                <div key={idx} className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/50 space-y-1">
-                  <div className="text-xs font-semibold text-slate-900">
+                <div key={idx} className="border border-white/68 rounded-lg p-3.5 bg-white/45 space-y-1">
+                  <div className="text-xs font-semibold text-[#16201A]">
                     Étape {idx + 1} : {st.title}
                   </div>
-                  <p className="text-sm text-slate-700">{st.detail}</p>
+                  <p className="text-sm text-[#2D3C33]">{st.detail}</p>
                   {st.formula && (
-                    <pre className="text-xs bg-white border border-slate-200 rounded px-2.5 py-1.5 font-mono text-slate-800 overflow-x-auto">
+                    <pre className="text-xs bg-white border border-white/68 rounded px-2.5 py-1.5 font-mono text-[#1E2B23] overflow-x-auto">
                       {st.formula}
                     </pre>
                   )}
@@ -281,8 +281,8 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
           )}
 
           {result.commonMistakes?.length > 0 && (
-            <div className="rounded-lg border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1">
-              <div className="font-semibold text-slate-900">Erreurs fréquentes à éviter</div>
+            <div className="rounded-lg border border-white/68 p-3.5 text-xs text-[#2D3C33] space-y-1">
+              <div className="font-semibold text-[#16201A]">Erreurs fréquentes à éviter</div>
               <ul className="list-disc pl-4 space-y-1">
                 {result.commonMistakes.map((m, i) => (
                   <li key={i}>{m}</li>
@@ -292,11 +292,11 @@ export function SolverView({ profile, courses, activeCourse, onSaveProduction }:
           )}
 
           {result.analogousExercise?.prompt && (
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-xs text-indigo-950 space-y-1">
+            <div className="rounded-lg border border-[#B6CDC6] bg-[#E2ECE9]/60 p-3.5 text-xs text-[#143B31] space-y-1">
               <div className="font-semibold">Exercice analogue pour vérifier ta compréhension</div>
-              <p className="text-sm text-slate-800">{result.analogousExercise.prompt}</p>
+              <p className="text-sm text-[#1E2B23]">{result.analogousExercise.prompt}</p>
               {result.analogousExercise.shortHint && (
-                <p className="text-indigo-800">
+                <p className="text-[#143B31]">
                   <strong>Piste :</strong> {result.analogousExercise.shortHint}
                 </p>
               )}

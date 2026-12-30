@@ -310,26 +310,26 @@ export function ProfessorView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[620px]">
       {/* Sidebar conversations */}
-      <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+      <aside className="lg:col-span-3 lg-subcard rounded-[22px] p-4 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">Discussions du profil</h2>
+          <h2 className="text-sm font-semibold text-[#16201A]">Discussions du profil</h2>
           <button
             type="button"
             onClick={startNewConversation}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#145937] hover:bg-[#E4EEE7] px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0"
           >
             <MessageSquarePlus className="w-3.5 h-3.5" />
             Nouvelle
           </button>
         </div>
 
-        <p className="text-xs text-slate-500">
-          Profil actif : <span className="font-medium text-slate-700">{profile.name}</span> ({profile.specialty})
+        <p className="text-xs text-[#58675D]">
+          Profil actif : <span className="font-medium text-[#2D3C33]">{profile.name}</span> ({profile.specialty})
         </p>
 
         <div className="flex-1 overflow-y-auto space-y-1.5 max-h-[480px] pr-1">
           {conversations.length === 0 ? (
-            <p className="text-xs text-slate-400 py-6 text-center">
+            <p className="text-xs text-[#6D7C72] py-6 text-center">
               Aucune conversation enregistrée pour ce profil.
             </p>
           ) : (
@@ -340,8 +340,8 @@ export function ProfessorView({
                   key={conv.id}
                   className={`rounded-lg border px-3 py-2 text-xs transition ${
                     isSelected
-                      ? "border-blue-600 bg-blue-50 text-blue-950"
-                      : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                      ? "border-[#145937] bg-[#E4EEE7] text-[#0D3F27]"
+                      : "border-white/68 bg-white hover:bg-white/48 text-[#2D3C33]"
                   }`}
                 >
                   {renamingId === conv.id ? (
@@ -350,13 +350,13 @@ export function ProfessorView({
                         value={renameText}
                         onChange={(e) => setRenameText(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleRename(conv.id)}
-                        className="flex-1 min-w-0 px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                        className="flex-1 min-w-0 px-2 py-1 text-xs border border-white/75 rounded bg-white"
                         autoFocus
                       />
                       <button
                         type="button"
                         onClick={() => handleRename(conv.id)}
-                        className="px-2 py-1 bg-blue-700 text-white rounded text-xs"
+                        className="px-2 py-1 bg-[#0F472B] text-white rounded text-xs"
                       >
                         OK
                       </button>
@@ -369,7 +369,7 @@ export function ProfessorView({
                         className="text-left flex-1 min-w-0"
                       >
                         <div className="font-medium truncate">{conv.title}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-[11px] text-[#58675D] mt-0.5">
                           {conv.messages.length} msg ·{" "}
                           {conv.sourceMode === "course_only" ? "Cours strict" : "Cours + compléments"}
                         </div>
@@ -382,7 +382,7 @@ export function ProfessorView({
                             setRenamingId(conv.id);
                             setRenameText(conv.title);
                           }}
-                          className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                          className="p-1 text-[#6D7C72] hover:text-[#2D3C33] rounded"
                         >
                           <Pencil className="w-3 h-3" />
                         </button>
@@ -390,7 +390,7 @@ export function ProfessorView({
                           type="button"
                           title="Supprimer"
                           onClick={() => handleDelete(conv.id)}
-                          className="p-1 text-slate-400 hover:text-red-600 rounded"
+                          className="p-1 text-[#6D7C72] hover:text-red-600 rounded"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -405,11 +405,11 @@ export function ProfessorView({
       </aside>
 
       {/* Main chat pane */}
-      <section className="lg:col-span-9 bg-white border border-slate-200 rounded-xl flex flex-col overflow-hidden">
+      <section className="lg:col-span-9 lg-subcard rounded-[22px] flex flex-col overflow-hidden">
         {/* Context bar */}
-        <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
-            <BookOpen className="w-4 h-4 text-blue-700" />
+        <div className="border-b border-white/68 bg-white/48 px-4 py-3 flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#2D3C33]">
+            <BookOpen className="w-4 h-4 text-[#145937]" />
             <span>Cours de référence :</span>
             <select
               value={courseId}
@@ -417,7 +417,7 @@ export function ProfessorView({
                 setCourseId(e.target.value);
                 setChapterLabel("");
               }}
-              className="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
+              className="border border-white/75 bg-white rounded-lg px-2.5 py-1.5 text-xs text-[#1E2B23]"
             >
               <option value="">Discussion libre (sans cours précis)</option>
               {courses.map((c) => (
@@ -432,7 +432,7 @@ export function ProfessorView({
             <select
               value={chapterLabel}
               onChange={(e) => setChapterLabel(e.target.value)}
-              className="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
+              className="border border-white/75 bg-white rounded-lg px-2.5 py-1.5 text-xs text-[#1E2B23]"
             >
               <option value="">Tout le cours</option>
               {activeCourse.sections.map((s) => (
@@ -443,14 +443,14 @@ export function ProfessorView({
             </select>
           )}
 
-          <div className="ml-auto flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-0.5 text-xs">
+          <div className="ml-auto flex items-center gap-1 rounded-full liquid-glass-btn p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setSourceMode("course_plus_general")}
               className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap ${
                 sourceMode === "course_plus_general"
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#0F472B] text-white"
+                  : "text-[#46554C] hover:text-[#16201A]"
               }`}
             >
               Cours + compléments
@@ -460,8 +460,8 @@ export function ProfessorView({
               onClick={() => setSourceMode("course_only")}
               className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap ${
                 sourceMode === "course_only"
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#0F472B] text-white"
+                  : "text-[#46554C] hover:text-[#16201A]"
               }`}
             >
               Strictement mon cours
@@ -473,12 +473,12 @@ export function ProfessorView({
         <div className="flex-1 overflow-y-auto p-5 space-y-4 max-h-[460px]">
           {!activeConv || activeConv.messages.length === 0 ? (
             <div className="py-10 text-center space-y-4">
-              <Sparkles className="w-8 h-8 text-blue-700 mx-auto" />
+              <Sparkles className="w-8 h-8 text-[#145937] mx-auto" />
               <div className="space-y-1">
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-[#16201A]">
                   Professeur IA contextualisé
                 </h3>
-                <p className="text-sm text-slate-600 max-w-xl mx-auto">
+                <p className="text-sm text-[#46554C] max-w-xl mx-auto">
                   Les réponses séparent clairement ce qui provient de ton cours et les compléments
                   extérieurs, en s'adaptant à ton niveau ({profile.pedagogicalLevel}) et ta
                   spécialité ({profile.specialty}).
@@ -494,7 +494,7 @@ export function ProfessorView({
                     key={suggestion}
                     type="button"
                     onClick={() => setInput(suggestion)}
-                    className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                    className="text-xs px-3 py-2 rounded-full liquid-glass-btn/48 hover:bg-[#E3EBE5] text-[#2D3C33]"
                   >
                     {suggestion}
                   </button>
@@ -506,7 +506,7 @@ export function ProfessorView({
               if (msg.role === "user") {
                 return (
                   <div key={msg.id} className="flex justify-end">
-                    <div className="max-w-[82%] bg-blue-700 text-white rounded-2xl rounded-br-sm px-4 py-2.5 text-sm whitespace-pre-wrap">
+                    <div className="max-w-[82%] bg-[#0F472B] text-white rounded-2xl rounded-br-sm px-4 py-2.5 text-sm whitespace-pre-wrap">
                       {msg.text}
                     </div>
                   </div>
@@ -516,7 +516,7 @@ export function ProfessorView({
                 <div key={msg.id} className="flex justify-start">
                   <div className="max-w-[90%] space-y-2.5 w-full">
                     {msg.isOutsideSpecialty && (
-                      <div className="flex items-center gap-2 text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-lg">
+                      <div className="flex items-center gap-2 text-xs bg-[#E7ECE9] border border-[#B9C8BF] text-[#263C31] px-3 py-2 rounded-lg">
                         <AlertTriangle className="w-4 h-4 shrink-0" />
                         <span>
                           Sujet détecté comme extérieur à ta spécialité déclarée ({profile.specialty}).
@@ -527,19 +527,19 @@ export function ProfessorView({
 
                     {/* Selon ton cours */}
                     {(msg.fromCourse || (!msg.generalComplement && msg.text)) && (
-                      <div className="bg-blue-50/70 border border-blue-200 rounded-xl px-4 py-3 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-blue-900">
+                      <div className="bg-[#E2ECE5]/70 border border-[#B6CEC0] rounded-xl px-4 py-3 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#0D3F27]">
                           <span className="inline-flex items-center gap-1.5">
                             <BookOpen className="w-3.5 h-3.5" />
                             Selon ton cours
                           </span>
                           {msg.citedSection && (
-                            <span className="font-normal text-blue-700">
+                            <span className="font-normal text-[#145937]">
                               Section : {msg.citedSection}
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+                        <p className="text-sm text-[#1E2B23] whitespace-pre-wrap leading-relaxed">
                           {msg.fromCourse || msg.text}
                         </p>
                       </div>
@@ -547,12 +547,12 @@ export function ProfessorView({
 
                     {/* Pour aller plus loin */}
                     {msg.generalComplement && (
-                      <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 space-y-1.5">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                      <div className="bg-white/48 border border-white/68 rounded-xl px-4 py-3 space-y-1.5">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D3C33]">
                           <Compass className="w-3.5 h-3.5" />
                           Pour aller plus loin (connaissances générales)
                         </div>
-                        <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                        <p className="text-sm text-[#2D3C33] whitespace-pre-wrap leading-relaxed">
                           {msg.generalComplement}
                         </p>
                       </div>
@@ -571,7 +571,7 @@ export function ProfessorView({
                       <button
                         type="button"
                         onClick={() => toggleSpeak(msg)}
-                        className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 px-2 py-1 rounded hover:bg-slate-100"
+                        className="inline-flex items-center gap-1 text-xs text-[#58675D] hover:text-[#1E2B23] px-2 py-1 rounded hover:bg-[#E3EBE5]"
                       >
                         {speakingMsgId === msg.id ? (
                           <>
@@ -589,7 +589,7 @@ export function ProfessorView({
                         className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded ${
                           msg.flagged
                             ? "bg-red-50 text-red-700 font-medium"
-                            : "text-slate-500 hover:text-red-700 hover:bg-red-50"
+                            : "text-[#58675D] hover:text-red-700 hover:bg-red-50"
                         }`}
                       >
                         <Flag className="w-3.5 h-3.5" />
@@ -600,7 +600,7 @@ export function ProfessorView({
                           key={q}
                           type="button"
                           onClick={() => handleSend(q)}
-                          className="text-xs px-2.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                          className="text-xs px-2.5 py-1 rounded-full border border-white/68 bg-white hover:bg-white/48 text-[#2D3C33]"
                         >
                           {q}
                         </button>
@@ -612,7 +612,7 @@ export function ProfessorView({
             })
           )}
           {sending && (
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 text-xs text-[#58675D]">
               <Loader2 className="w-4 h-4 animate-spin" />
               Le professeur IA rédige sa réponse…
             </div>
@@ -627,7 +627,7 @@ export function ProfessorView({
         )}
 
         {/* Composer */}
-        <div className="border-t border-slate-200 p-3 bg-white flex items-end gap-2">
+        <div className="border-t border-white/68 p-3 bg-white flex items-end gap-2">
           <button
             type="button"
             onClick={toggleVoiceInput}
@@ -635,7 +635,7 @@ export function ProfessorView({
             className={`p-2.5 rounded-lg border shrink-0 ${
               listening
                 ? "border-red-500 bg-red-50 text-red-700"
-                : "border-slate-300 text-slate-600 hover:bg-slate-50"
+                : "border-white/75 text-[#46554C] hover:bg-white/48"
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -651,20 +651,20 @@ export function ProfessorView({
             }}
             rows={2}
             placeholder="Pose une question sur ton cours, demande un exemple ou un mini-exercice…"
-            className="flex-1 resize-none border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600"
+            className="flex-1 resize-none border border-white/75 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#145937]"
           />
           <button
             type="button"
             onClick={() => handleSend()}
             disabled={sending || !input.trim()}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full lg-btn-primary disabled:opacity-50 text-white text-sm font-medium whitespace-nowrap shrink-0"
           >
             <Send className="w-4 h-4" />
             Envoyer
           </button>
         </div>
 
-        <div className="px-4 py-1.5 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500">
+        <div className="px-4 py-1.5 bg-white/48 border-t border-white/55 text-[11px] text-[#58675D]">
           Rappel : l'IA ne remplace pas ton enseignant ni les sources officielles. Vérifie toujours les formules et définitions critiques.
         </div>
       </section>

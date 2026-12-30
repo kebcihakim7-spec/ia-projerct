@@ -32,7 +32,7 @@ const EMPTY_FORM = {
 };
 
 const FIELD_CLASS =
-  "mt-1 w-full px-3 py-2 text-sm bg-[#F8F4EC] border border-[#DFD5C5] rounded-lg text-[#231C15] placeholder:text-[#9A8D7B] focus:outline-none focus:border-[#1E7C4D] focus:bg-[#FFFDF8] transition";
+  "mt-1 w-full px-3 py-2 text-sm bg-[#EBF0EC] border border-[#C5D0C7] rounded-lg text-[#16201A] placeholder:text-[#647369] focus:outline-none focus:border-[#145937] focus:bg-[#F6F9F6] transition";
 
 export function ProfileManagerView({
   profiles,
@@ -164,18 +164,18 @@ export function ProfileManagerView({
     <div className="space-y-7 animate-soft-reveal">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-[#8A7D6C]">Profils d’études indépendants</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#231C15] mt-0.5">
+          <p className="text-xs text-[#5F6E64]">Profils d’études indépendants</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#16201A] mt-0.5">
             Réglages du profil & pédagogie IA
           </h1>
-          <p className="text-sm text-[#635748] mt-1 max-w-2xl">
+          <p className="text-sm text-[#4B5950] mt-1 max-w-2xl">
             Chaque profil garde ses propres cours, matières, historiques IA, conversations et statistiques sans aucun mélange.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setCreating((c) => !c)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#1E7C4D] hover:from-[#258B57] hover:to-[#186840] rounded-xl transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#145937] hover:from-[#258B57] hover:to-[#0F472B] rounded-xl transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Créer un profil</span>
@@ -183,7 +183,7 @@ export function ProfileManagerView({
       </div>
 
       {notice && (
-        <div className="px-4 py-2.5 text-xs font-medium text-[#175938] bg-[#E8F3EC] border border-[#BBD8C4] rounded-xl">
+        <div className="px-4 py-2.5 text-xs font-medium text-[#0E4228] bg-[#DDEAE1] border border-[#BBD8C4] rounded-xl">
           {notice}
         </div>
       )}
@@ -191,13 +191,13 @@ export function ProfileManagerView({
       {creating && (
         <form
           onSubmit={handleCreate}
-          className="bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-6 space-y-4 shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
+          className="lg-panel rounded-[28px] p-6 space-y-4 shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
         >
-          <h2 className="font-display text-base font-semibold text-[#231C15]">
+          <h2 className="font-display text-base font-semibold text-[#16201A]">
             Nouveau profil d’étude
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Nom du profil *
               <input
                 required
@@ -207,7 +207,7 @@ export function ProfileManagerView({
                 className={FIELD_CLASS}
               />
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Niveau d’études
               <select
                 value={form.studyLevel}
@@ -222,7 +222,7 @@ export function ProfileManagerView({
                 <option>Apprentissage personnel</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Spécialité / filière
               <input
                 value={form.specialty}
@@ -233,7 +233,7 @@ export function ProfileManagerView({
             </label>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Établissement (optionnel)
               <input
                 value={form.institution}
@@ -241,7 +241,7 @@ export function ProfileManagerView({
                 className={FIELD_CLASS}
               />
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Langue préférée
               <select
                 value={form.language}
@@ -254,7 +254,7 @@ export function ProfileManagerView({
                 <option>العربية</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Niveau pédagogique
               <select
                 value={form.pedagogicalLevel}
@@ -272,7 +272,7 @@ export function ProfileManagerView({
               </select>
             </label>
           </div>
-          <label className="block text-xs font-medium text-[#4A3E32]">
+          <label className="block text-xs font-medium text-[#2E3C33]">
             Matières initiales (séparées par des virgules)
             <input
               value={form.subjectsText}
@@ -285,14 +285,14 @@ export function ProfileManagerView({
             <button
               type="button"
               onClick={() => setCreating(false)}
-              className="px-4 py-2 text-xs text-[#635748] hover:text-[#231C15] cursor-pointer"
+              className="px-4 py-2 text-xs text-[#4B5950] hover:text-[#16201A] cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#1E7C4D] hover:bg-[#186840] rounded-lg disabled:opacity-60 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#145937] hover:bg-[#0F472B] rounded-lg disabled:opacity-60 cursor-pointer"
             >
               Créer le profil
             </button>
@@ -303,7 +303,7 @@ export function ProfileManagerView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Profile List */}
         <div className="lg:col-span-5 space-y-3">
-          <h2 className="text-sm font-semibold text-[#231C15] tabular-nums">
+          <h2 className="text-sm font-semibold text-[#16201A] tabular-nums">
             Vos profils ({profiles.length})
           </h2>
           {profiles.map((p) => {
@@ -311,8 +311,8 @@ export function ProfileManagerView({
             return (
               <div
                 key={p.id}
-                className={`p-4 bg-[#FFFDF8] border rounded-xl space-y-3 transition ${
-                  isActive ? "border-[#1E7C4D] shadow-[0_4px_14px_rgba(30,124,77,0.08)]" : "border-[#DDD3C2]"
+                className={`p-4 bg-[#F6F9F6] border rounded-xl space-y-3 transition ${
+                  isActive ? "border-[#145937] shadow-[0_4px_14px_rgba(30,124,77,0.08)]" : "border-[#C6D1C8]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -321,26 +321,26 @@ export function ProfileManagerView({
                     onClick={() => loadIntoEdit(p)}
                     className="text-left cursor-pointer"
                   >
-                    <p className="text-sm font-semibold text-[#231C15]">
+                    <p className="text-sm font-semibold text-[#16201A]">
                       {p.name}
-                      {isActive && <span className="text-[#1E7C4D] font-medium"> · Actif</span>}
-                      {p.archived && <span className="text-[#8A7D6C] font-normal"> · Archivé</span>}
+                      {isActive && <span className="text-[#145937] font-medium"> · Actif</span>}
+                      {p.archived && <span className="text-[#5F6E64] font-normal"> · Archivé</span>}
                     </p>
-                    <p className="text-xs text-[#635748] mt-0.5">
+                    <p className="text-xs text-[#4B5950] mt-0.5">
                       {p.specialty} · {p.studyLevel} · {p.language}
                     </p>
                   </button>
                   {p.isDefault && (
-                    <span className="text-[11px] font-medium text-[#1E7C4D]">Défaut</span>
+                    <span className="text-[11px] font-medium text-[#145937]">Défaut</span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs pt-2 border-t border-[#EFE8DC]">
+                <div className="flex flex-wrap items-center gap-3 text-xs pt-2 border-t border-[#E2EAE4]">
                   {!isActive && (
                     <button
                       type="button"
                       onClick={() => loadIntoEdit(p)}
-                      className="text-[#1E7C4D] font-medium cursor-pointer"
+                      className="text-[#145937] font-medium cursor-pointer"
                     >
                       Basculer
                     </button>
@@ -348,21 +348,21 @@ export function ProfileManagerView({
                   <button
                     type="button"
                     onClick={() => onUpdateProfile(p.id, { isDefault: true })}
-                    className="inline-flex items-center gap-1 text-[#635748] hover:text-[#231C15] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#4B5950] hover:text-[#16201A] cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" /> Défaut
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDuplicate(p)}
-                    className="inline-flex items-center gap-1 text-[#635748] hover:text-[#231C15] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#4B5950] hover:text-[#16201A] cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" /> Dupliquer
                   </button>
                   <button
                     type="button"
                     onClick={() => onUpdateProfile(p.id, { archived: !p.archived })}
-                    className="inline-flex items-center gap-1 text-[#635748] hover:text-[#231C15] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#4B5950] hover:text-[#16201A] cursor-pointer"
                   >
                     {p.archived ? (
                       <>
@@ -380,7 +380,7 @@ export function ProfileManagerView({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="text-[#635748] cursor-pointer"
+                          className="text-[#4B5950] cursor-pointer"
                         >
                           Non
                         </button>
@@ -413,14 +413,14 @@ export function ProfileManagerView({
         {/* Active Profile Settings */}
         <form
           onSubmit={handleSaveActive}
-          className="lg:col-span-7 bg-[#FFFDF8] border border-[#DDD3C2] rounded-2xl p-6 space-y-5 shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
+          className="lg:col-span-7 lg-panel rounded-[28px] p-6 space-y-5 shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
         >
-          <h2 className="font-display text-base font-semibold text-[#231C15]">
+          <h2 className="font-display text-base font-semibold text-[#16201A]">
             Réglages pédagogiques : {activeProfile.name}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Nom
               <input
                 value={editForm.name}
@@ -428,7 +428,7 @@ export function ProfileManagerView({
                 className={FIELD_CLASS}
               />
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Spécialité / filière
               <input
                 value={editForm.specialty}
@@ -436,7 +436,7 @@ export function ProfileManagerView({
                 className={FIELD_CLASS}
               />
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Niveau d’études
               <input
                 value={editForm.studyLevel}
@@ -444,7 +444,7 @@ export function ProfileManagerView({
                 className={FIELD_CLASS}
               />
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Établissement
               <input
                 value={editForm.institution}
@@ -452,7 +452,7 @@ export function ProfileManagerView({
                 className={FIELD_CLASS}
               />
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Langue des réponses IA
               <select
                 value={editForm.language}
@@ -465,7 +465,7 @@ export function ProfileManagerView({
                 <option>العربية</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Niveau pédagogique
               <select
                 value={editForm.pedagogicalLevel}
@@ -482,7 +482,7 @@ export function ProfileManagerView({
                 <option>Avancé</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Style d’apprentissage
               <select
                 value={editForm.learningStyle}
@@ -500,7 +500,7 @@ export function ProfileManagerView({
                 <option>Mixte</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Profondeur des explications
               <select
                 value={editForm.depth}
@@ -517,7 +517,7 @@ export function ProfileManagerView({
                 <option>Approfondi</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Niveau d’aide par défaut
               <select
                 value={editForm.helpLevel}
@@ -533,7 +533,7 @@ export function ProfileManagerView({
                 <option>Solution détaillée</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-[#4A3E32]">
+            <label className="text-xs font-medium text-[#2E3C33]">
               Rythme de révision
               <select
                 value={editForm.rhythm}
@@ -552,7 +552,7 @@ export function ProfileManagerView({
             </label>
           </div>
 
-          <label className="block text-xs font-medium text-[#4A3E32]">
+          <label className="block text-xs font-medium text-[#2E3C33]">
             Matières du profil (séparées par des virgules)
             <input
               value={editForm.subjectsText}
@@ -561,7 +561,7 @@ export function ProfileManagerView({
             />
           </label>
 
-          <label className="block text-xs font-medium text-[#4A3E32]">
+          <label className="block text-xs font-medium text-[#2E3C33]">
             Objectifs (examen, concours, maîtrise d’un module…)
             <textarea
               rows={2}
@@ -575,7 +575,7 @@ export function ProfileManagerView({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#1E7C4D] hover:from-[#258B57] hover:to-[#186840] rounded-xl disabled:opacity-60 cursor-pointer"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#145937] hover:from-[#258B57] hover:to-[#0F472B] rounded-xl disabled:opacity-60 cursor-pointer"
             >
               {saving ? "Enregistrement…" : "Enregistrer les réglages"}
             </button>
