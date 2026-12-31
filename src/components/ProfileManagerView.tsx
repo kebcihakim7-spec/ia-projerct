@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Archive, Check, Copy, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { useLanguage } from "../hooks/useLanguage";
 import type { StudyProfile } from "../types";
+import { LiquidSelect } from "./LiquidSelect";
 
 interface ProfileManagerViewProps {
   profiles: StudyProfile[];
@@ -42,8 +44,10 @@ export function ProfileManagerView({
   onUpdateProfile,
   onDeleteProfile,
 }: ProfileManagerViewProps) {
+  const { t } = useLanguage();
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({
@@ -82,7 +86,13 @@ export function ProfileManagerView({
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
+    if (!form.name.trim()) {
+      setNameError(
+        t("Veuillez donner un nom à votre profil.", "Please enter a name for your profile.")
+      );
+      return;
+    }
+    setNameError(null);
     setSaving(true);
     try {
       await onCreateProfile({
@@ -106,7 +116,7 @@ export function ProfileManagerView({
       });
       setForm(EMPTY_FORM);
       setCreating(false);
-      setNotice("Nouveau profil créé et activé.");
+      setNotice(t("Nouveau profil créé et activé.", "New profile created and activated."));
     } finally {
       setSaving(false);
     }
@@ -134,7 +144,7 @@ export function ProfileManagerView({
           .map((s) => s.trim())
           .filter(Boolean),
       });
-      setNotice("Paramètres du profil enregistrés.");
+      setNotice(t("Paramètres du profil enregistrés.", "Profile settings saved."));
     } finally {
       setSaving(false);
     }
@@ -157,19 +167,24 @@ export function ProfileManagerView({
       isDefault: false,
       subjects: p.subjects || [],
     });
-    setNotice("Profil dupliqué.");
+    setNotice(t("Profil dupliqué.", "Profile duplicated."));
   };
 
   return (
     <div className="space-y-7 animate-soft-reveal">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-[#5F6E64]">Profils d’études indépendants</p>
+          <p className="text-xs text-[#5F6E64]">
+            {t("Profils d’études indépendants", "Independent study profiles")}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#16201A] mt-0.5">
-            Réglages du profil & pédagogie IA
+            {t("Réglages du profil & pédagogie IA", "Profile settings & AI tutoring")}
           </h1>
           <p className="text-sm text-[#4B5950] mt-1 max-w-2xl">
-            Chaque profil garde ses propres cours, matières, historiques IA, conversations et statistiques sans aucun mélange.
+            {t(
+              "Chaque profil garde ses propres cours, matières, historiques IA, conversations et statistiques sans aucun mélange.",
+              "Each profile keeps its own courses, subjects, AI history, chats, and stats completely separate."
+            )}
           </p>
         </div>
         <button
@@ -178,7 +193,7 @@ export function ProfileManagerView({
           className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#145937] hover:from-[#258B57] hover:to-[#0F472B] rounded-xl transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Créer un profil</span>
+          <span>{t("Créer un profil", "Create profile")}</span>
         </button>
       </div>
 
@@ -190,104 +205,128 @@ export function ProfileManagerView({
 
       {creating && (
         <form
+          noValidate
           onSubmit={handleCreate}
-          className="lg-panel rounded-[28px] p-6 space-y-4 shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
+          className="lg-panel rounded-[28px] p-6 space-y-4 overflow-visible shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
         >
           <h2 className="font-display text-base font-semibold text-[#16201A]">
-            Nouveau profil d’étude
+            {t("Nouveau profil d’étude", "New study profile")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Nom du profil *
+            <div className="space-y-1">
+              <label htmlFor="pm-name" className="block text-xs font-medium text-[#2E3C33]">
+                {t("Nom du profil *", "Profile name *")}
+              </label>
               <input
-                required
+                id="pm-name"
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Ex : Mécanique auto, Formation IA"
-                className={FIELD_CLASS}
+                onChange={(e) => {
+                  setForm({ ...form, name: e.target.value });
+                  if (nameError && e.target.value.trim()) setNameError(null);
+                }}
+                placeholder={t("Ex : Mécanique auto, Formation IA", "e.g. AI Track, Medicine")}
+                className={`lg-input w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1] transition ${
+                  nameError ? "lg-input-error" : ""
+                }`}
               />
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Niveau d’études
-              <select
+              {nameError && (
+                <p
+                  role="alert"
+                  className="animate-error-glow flex items-center gap-1.5 pt-0.5 pl-1 text-[11px] font-medium text-[#DC2626] dark:text-[#F87171]"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] shadow-[0_0_8px_rgba(239,68,68,0.9)] shrink-0" />
+                  <span>{nameError}</span>
+                </p>
+              )}
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Niveau d’études", "Study level")}
+              </span>
+              <LiquidSelect
                 value={form.studyLevel}
-                onChange={(e) => setForm({ ...form, studyLevel: e.target.value })}
-                className={FIELD_CLASS}
-              >
-                <option>Collège</option>
-                <option>Lycée</option>
-                <option>Université / Licence</option>
-                <option>Master</option>
-                <option>Formation professionnelle</option>
-                <option>Apprentissage personnel</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Spécialité / filière
+                onChange={(v) => setForm({ ...form, studyLevel: v })}
+                ariaLabel={t("Niveau d’études", "Study level")}
+                options={[
+                  { value: "Université / Licence", label: t("Université / Licence", "Undergraduate / Bachelor's") },
+                  { value: "Classe préparatoire", label: t("Classe préparatoire", "Preparatory classes") },
+                  { value: "Master", label: t("Master", "Master's") },
+                  { value: "Doctorat", label: t("Doctorat", "PhD / Doctorate") },
+                  { value: "Formation professionnelle", label: t("Formation professionnelle", "Professional training") },
+                  { value: "Apprentissage personnel", label: t("Apprentissage personnel", "Self-learning") },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="pm-specialty" className="block text-xs font-medium text-[#2E3C33]">
+                {t("Spécialité / filière", "Major / Field")}
+              </label>
               <input
+                id="pm-specialty"
                 value={form.specialty}
                 onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-                placeholder="Ex : Intelligence artificielle"
-                className={FIELD_CLASS}
+                placeholder={t("Ex : Intelligence artificielle", "e.g. Artificial Intelligence")}
+                className="lg-input w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
               />
-            </label>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Établissement (optionnel)
-              <input
-                value={form.institution}
-                onChange={(e) => setForm({ ...form, institution: e.target.value })}
-                className={FIELD_CLASS}
-              />
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Langue préférée
-              <select
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Langue préférée", "Preferred language")}
+              </span>
+              <LiquidSelect
                 value={form.language}
-                onChange={(e) => setForm({ ...form, language: e.target.value })}
-                className={FIELD_CLASS}
-              >
-                <option>Français</option>
-                <option>English</option>
-                <option>Español</option>
-                <option>العربية</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Niveau pédagogique
-              <select
+                onChange={(v) => setForm({ ...form, language: v })}
+                ariaLabel={t("Langue préférée", "Preferred language")}
+                options={[
+                  { value: "Français", label: "Français" },
+                  { value: "English", label: "English" },
+                  { value: "Español", label: "Español" },
+                  { value: "العربية", label: "العربية" },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Niveau pédagogique", "AI explanation level")}
+              </span>
+              <LiquidSelect
                 value={form.pedagogicalLevel}
-                onChange={(e) =>
+                onChange={(v) =>
                   setForm({
                     ...form,
-                    pedagogicalLevel: e.target.value as StudyProfile["pedagogicalLevel"],
+                    pedagogicalLevel: v as StudyProfile["pedagogicalLevel"],
                   })
                 }
-                className={FIELD_CLASS}
-              >
-                <option>Débutant</option>
-                <option>Intermédiaire</option>
-                <option>Avancé</option>
-              </select>
-            </label>
+                ariaLabel={t("Niveau pédagogique", "AI explanation level")}
+                options={[
+                  { value: "Débutant", label: t("Débutant", "Beginner") },
+                  { value: "Intermédiaire", label: t("Intermédiaire", "Intermediate") },
+                  { value: "Avancé", label: t("Avancé", "Advanced") },
+                ]}
+              />
+            </div>
           </div>
           <label className="block text-xs font-medium text-[#2E3C33]">
-            Matières initiales (séparées par des virgules)
+            {t("Matières initiales (séparées par des virgules)", "Initial subjects (comma-separated)")}
             <input
               value={form.subjectsText}
               onChange={(e) => setForm({ ...form, subjectsText: e.target.value })}
               placeholder="Ex : Machine Learning, Maths, Python"
-              className={FIELD_CLASS}
+              className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
             />
           </label>
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setCreating(false)}
+              onClick={() => {
+                setCreating(false);
+                setNameError(null);
+              }}
               className="px-4 py-2 text-xs text-[#4B5950] hover:text-[#16201A] cursor-pointer"
             >
-              Annuler
+              {t("Annuler", "Cancel")}
             </button>
             <button
               type="submit"
@@ -416,140 +455,164 @@ export function ProfileManagerView({
           className="lg:col-span-7 lg-panel rounded-[28px] p-6 space-y-5 shadow-[0_4px_16px_rgba(35,28,21,0.04)]"
         >
           <h2 className="font-display text-base font-semibold text-[#16201A]">
-            Réglages pédagogiques : {activeProfile.name}
+            {t("Réglages pédagogiques", "Tutoring settings")} : {activeProfile.name}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Nom
-              <input
-                value={editForm.name}
-                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                className={FIELD_CLASS}
-              />
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Spécialité / filière
-              <input
-                value={editForm.specialty}
-                onChange={(e) => setEditForm({ ...editForm, specialty: e.target.value })}
-                className={FIELD_CLASS}
-              />
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Niveau d’études
-              <input
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#2E3C33]">
+                {t("Nom", "Name")}
+                <input
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className={FIELD_CLASS}
+                />
+              </label>
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#2E3C33]">
+                {t("Spécialité / filière", "Major / Field")}
+                <input
+                  value={editForm.specialty}
+                  onChange={(e) => setEditForm({ ...editForm, specialty: e.target.value })}
+                  className={FIELD_CLASS}
+                />
+              </label>
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Niveau d’études", "Study level")}
+              </span>
+              <LiquidSelect
                 value={editForm.studyLevel}
-                onChange={(e) => setEditForm({ ...editForm, studyLevel: e.target.value })}
-                className={FIELD_CLASS}
+                onChange={(v) => setEditForm({ ...editForm, studyLevel: v })}
+                ariaLabel={t("Niveau d’études", "Study level")}
+                options={[
+                  { value: "Université / Licence", label: t("Université / Licence", "Undergraduate / Bachelor's") },
+                  { value: "Classe préparatoire", label: t("Classe préparatoire", "Preparatory classes") },
+                  { value: "Master", label: t("Master", "Master's") },
+                  { value: "Doctorat", label: t("Doctorat", "PhD / Doctorate") },
+                  { value: "Formation professionnelle", label: t("Formation professionnelle", "Professional training") },
+                  { value: "Apprentissage personnel", label: t("Apprentissage personnel", "Self-learning") },
+                ]}
               />
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Établissement
-              <input
-                value={editForm.institution}
-                onChange={(e) => setEditForm({ ...editForm, institution: e.target.value })}
-                className={FIELD_CLASS}
-              />
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Langue des réponses IA
-              <select
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Langue des réponses IA", "AI response language")}
+              </span>
+              <LiquidSelect
                 value={editForm.language}
-                onChange={(e) => setEditForm({ ...editForm, language: e.target.value })}
-                className={FIELD_CLASS}
-              >
-                <option>Français</option>
-                <option>English</option>
-                <option>Español</option>
-                <option>العربية</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Niveau pédagogique
-              <select
+                onChange={(v) => setEditForm({ ...editForm, language: v })}
+                ariaLabel={t("Langue des réponses IA", "AI response language")}
+                options={[
+                  { value: "Français", label: "Français" },
+                  { value: "English", label: "English" },
+                  { value: "Español", label: "Español" },
+                  { value: "العربية", label: "العربية" },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Niveau pédagogique", "AI explanation level")}
+              </span>
+              <LiquidSelect
                 value={editForm.pedagogicalLevel}
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditForm({
                     ...editForm,
-                    pedagogicalLevel: e.target.value as StudyProfile["pedagogicalLevel"],
+                    pedagogicalLevel: v as StudyProfile["pedagogicalLevel"],
                   })
                 }
-                className={FIELD_CLASS}
-              >
-                <option>Débutant</option>
-                <option>Intermédiaire</option>
-                <option>Avancé</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Style d’apprentissage
-              <select
+                ariaLabel={t("Niveau pédagogique", "AI explanation level")}
+                options={[
+                  { value: "Débutant", label: t("Débutant", "Beginner") },
+                  { value: "Intermédiaire", label: t("Intermédiaire", "Intermediate") },
+                  { value: "Avancé", label: t("Avancé", "Advanced") },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Style d’apprentissage", "Learning style")}
+              </span>
+              <LiquidSelect
                 value={editForm.learningStyle}
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditForm({
                     ...editForm,
-                    learningStyle: e.target.value as StudyProfile["learningStyle"],
+                    learningStyle: v as StudyProfile["learningStyle"],
                   })
                 }
-                className={FIELD_CLASS}
-              >
-                <option>Visuel</option>
-                <option>Pratique</option>
-                <option>Théorique</option>
-                <option>Mixte</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Profondeur des explications
-              <select
+                ariaLabel={t("Style d’apprentissage", "Learning style")}
+                options={[
+                  { value: "Visuel", label: t("Visuel", "Visual") },
+                  { value: "Pratique", label: t("Pratique", "Hands-on") },
+                  { value: "Théorique", label: t("Théorique", "Theoretical") },
+                  { value: "Mixte", label: t("Mixte", "Mixed") },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Profondeur des explications", "Explanation depth")}
+              </span>
+              <LiquidSelect
                 value={editForm.depth}
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditForm({
                     ...editForm,
-                    depth: e.target.value as StudyProfile["depth"],
+                    depth: v as StudyProfile["depth"],
                   })
                 }
-                className={FIELD_CLASS}
-              >
-                <option>Rapide</option>
-                <option>Normal</option>
-                <option>Approfondi</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Niveau d’aide par défaut
-              <select
+                ariaLabel={t("Profondeur des explications", "Explanation depth")}
+                options={[
+                  { value: "Rapide", label: t("Rapide", "Concise") },
+                  { value: "Normal", label: t("Normal", "Standard") },
+                  { value: "Approfondi", label: t("Approfondi", "In-depth") },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Niveau d’aide par défaut", "Default help level")}
+              </span>
+              <LiquidSelect
                 value={editForm.helpLevel}
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditForm({
                     ...editForm,
-                    helpLevel: e.target.value as StudyProfile["helpLevel"],
+                    helpLevel: v as StudyProfile["helpLevel"],
                   })
                 }
-                className={FIELD_CLASS}
-              >
-                <option>Indices progressifs</option>
-                <option>Solution détaillée</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-[#2E3C33]">
-              Rythme de révision
-              <select
+                ariaLabel={t("Niveau d’aide par défaut", "Default help level")}
+                options={[
+                  { value: "Indices progressifs", label: t("Indices progressifs", "Progressive hints") },
+                  { value: "Solution détaillée", label: t("Solution détaillée", "Detailed solution") },
+                ]}
+              />
+            </div>
+            <div className="space-y-1 sm:col-span-2">
+              <span className="block text-xs font-medium text-[#2E3C33]">
+                {t("Rythme de révision", "Study pace")}
+              </span>
+              <LiquidSelect
                 value={editForm.rhythm}
-                onChange={(e) =>
+                onChange={(v) =>
                   setEditForm({
                     ...editForm,
-                    rhythm: e.target.value as StudyProfile["rhythm"],
+                    rhythm: v as StudyProfile["rhythm"],
                   })
                 }
-                className={FIELD_CLASS}
-              >
-                <option>Séances courtes</option>
-                <option>Révision régulière</option>
-                <option>Approfondissement</option>
-              </select>
-            </label>
+                ariaLabel={t("Rythme de révision", "Study pace")}
+                options={[
+                  { value: "Séances courtes", label: t("Séances courtes", "Short sessions") },
+                  { value: "Révision régulière", label: t("Révision régulière", "Steady review") },
+                  { value: "Approfondissement", label: t("Approfondissement", "Deep study") },
+                ]}
+              />
+            </div>
           </div>
 
           <label className="block text-xs font-medium text-[#2E3C33]">
@@ -577,7 +640,7 @@ export function ProfileManagerView({
               disabled={saving}
               className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-b from-[#2A9860] to-[#145937] hover:from-[#258B57] hover:to-[#0F472B] rounded-xl disabled:opacity-60 cursor-pointer"
             >
-              {saving ? "Enregistrement…" : "Enregistrer les réglages"}
+              {saving ? t("Enregistrement…", "Saving…") : t("Enregistrer les réglages", "Save settings")}
             </button>
           </div>
         </form>

@@ -10,7 +10,6 @@ import {
   GraduationCap,
   Layers,
   Loader2,
-  LogOut,
   Pencil,
   Plus,
   RotateCcw,
@@ -21,9 +20,11 @@ import {
 import homeHeroLight from "../assets/images/home_profiles_glass_light_1798657815768.jpg";
 import homeHeroDark from "../assets/images/home_profiles_glass_dark_matched_1798658429292.jpg";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import type { StudyProfile } from "../types";
 import { EtudeLabMark } from "./EtudeLabMark";
-import { ThemeToggle } from "./ThemeToggle";
+import { SettingsButton } from "./SettingsButton";
+import { LiquidSelect } from "./LiquidSelect";
 
 interface ProfileHomeViewProps {
   userDisplayName: string;
@@ -111,6 +112,7 @@ export function ProfileHomeView({
   onSignOut,
 }: ProfileHomeViewProps) {
   const { isDark } = useTheme();
+  const { t } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -118,6 +120,7 @@ export function ProfileHomeView({
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
 
   const visibleProfiles = profiles.filter((p) => (showArchived ? true : !p.archived));
   const archivedCount = profiles.filter((p) => p.archived).length;
@@ -127,6 +130,7 @@ export function ProfileHomeView({
     setEditingProfileId(null);
     setForm(EMPTY_FORM);
     setError(null);
+    setNameError(null);
     setModalOpen(true);
   };
 
@@ -147,15 +151,22 @@ export function ProfileHomeView({
       subjectsText: (p.subjects || []).join(", "),
     });
     setError(null);
+    setNameError(null);
     setModalOpen(true);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      setError("Donnez un nom à votre espace d'étude.");
+      setNameError(
+        t(
+          "Veuillez donner un nom à votre profil.",
+          "Please enter a name for your profile."
+        )
+      );
       return;
     }
+    setNameError(null);
     setSaving(true);
     setError(null);
     const parsedSubjects = form.subjectsText
@@ -201,7 +212,11 @@ export function ProfileHomeView({
       setEditingProfileId(null);
       setModalOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Impossible d'enregistrer le profil.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("Impossible d’enregistrer le profil.", "Could not save profile.")
+      );
     } finally {
       setSaving(false);
     }
@@ -234,7 +249,7 @@ export function ProfileHomeView({
       />
 
       {/* Minimal serene floating Liquid Glass header with account avatar */}
-      <header className="relative z-10 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pt-5 pb-3">
+      <header className="relative z-40 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pt-5 pb-3">
         <div className="lg-panel rounded-full px-5 h-16 flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full bg-white/75 dark:bg-white/10 border border-white/85 dark:border-white/15 flex items-center justify-center shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)]">
@@ -256,15 +271,12 @@ export function ProfileHomeView({
                 {userEmail}
               </span>
             </div>
-            <ThemeToggle variant="pill" />
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[#2D3C33] dark:text-[#DCE2E1] hover:text-[#8E2424] transition cursor-pointer whitespace-nowrap"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Déconnexion</span>
-            </button>
+            <SettingsButton
+              variant="icon"
+              placement="bottom-right"
+              userEmail={userEmail}
+              onSignOut={onSignOut}
+            />
           </div>
         </div>
       </header>
@@ -288,20 +300,26 @@ export function ProfileHomeView({
             />
           )}
           <div
-            className="absolute inset-0 bg-gradient-to-r from-[#C8D0D4]/76 via-[#CFD6D9]/28 to-transparent dark:from-[#0B0F12]/86 dark:via-[#0B0F12]/38 dark:to-transparent pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-r from-[#EEF2F1]/82 via-[#F3F6F5]/30 to-transparent dark:from-[#0B0F12]/86 dark:via-[#0B0F12]/38 dark:to-transparent pointer-events-none"
             aria-hidden="true"
           />
 
           <div className="relative z-10 w-full p-7 sm:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <p className="text-xs font-medium text-[#145937] dark:text-[#6EE7B7] tracking-wide">
-                Bonjour{firstName ? `, ${firstName}` : ""}
+                {t("Bonjour", "Hello")}{firstName ? `, ${firstName}` : ""}
               </p>
               <h1 className="font-display text-2xl sm:text-4xl font-semibold leading-tight text-[#161B1A] dark:text-[#F4F7F6]">
-                Quel espace d’étude ouvrez-vous aujourd’hui ?
+                {t(
+                  "Quel espace d’étude ouvrez-vous aujourd’hui ?",
+                  "Which study space are you opening today?"
+                )}
               </h1>
               <p className="text-sm text-[#495351] dark:text-[#C5CFD2] leading-relaxed">
-                Chaque profil garde ses propres cours, notes personnelles, quiz, professeur IA et suivi de progression dans un espace totalement séparé.
+                {t(
+                  "Chaque profil garde ses propres cours, notes personnelles, quiz, professeur IA et suivi de progression dans un espace totalement séparé.",
+                  "Each profile keeps its own courses, personal notes, quizzes, AI tutor, and progress tracking in a completely separate space."
+                )}
               </p>
             </div>
 
@@ -311,7 +329,7 @@ export function ProfileHomeView({
               className="lg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
-              <span>Nouveau profil</span>
+              <span>{t("Nouveau profil", "New profile")}</span>
             </button>
           </div>
         </section>
@@ -321,11 +339,16 @@ export function ProfileHomeView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-baseline gap-3">
               <h2 className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#EDF0F1]">
-                Vos profils d’étude
+                {t("Vos profils d’étude", "Your study profiles")}
               </h2>
               <span className="text-xs text-[#5B6563] dark:text-[#98A4A8] tabular-nums">
-                {profiles.filter((p) => !p.archived).length} actif{profiles.filter((p) => !p.archived).length > 1 ? "s" : ""}
-                {archivedCount > 0 && ` · ${archivedCount} archivé${archivedCount > 1 ? "s" : ""}`}
+                {profiles.filter((p) => !p.archived).length}{" "}
+                {t(
+                  `actif${profiles.filter((p) => !p.archived).length > 1 ? "s" : ""}`,
+                  "active"
+                )}
+                {archivedCount > 0 &&
+                  ` · ${archivedCount} ${t(`archivé${archivedCount > 1 ? "s" : ""}`, "archived")}`}
               </span>
             </div>
 
@@ -336,7 +359,9 @@ export function ProfileHomeView({
                   onClick={() => setShowArchived((s) => !s)}
                   className="text-xs font-medium text-[#4F5957] dark:text-[#A4B0B3] hover:text-[#161B1A] dark:hover:text-white underline underline-offset-4 cursor-pointer"
                 >
-                  {showArchived ? "Masquer les archivés" : `Voir les archivés (${archivedCount})`}
+                  {showArchived
+                    ? t("Masquer les archivés", "Hide archived")
+                    : t(`Voir les archivés (${archivedCount})`, `Show archived (${archivedCount})`)}
                 </button>
               </div>
             )}
@@ -348,7 +373,18 @@ export function ProfileHomeView({
               return (
                 <article
                   key={profile.id}
-                  className={`group lg-panel rounded-[22px] p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 ${
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Ouvrir le profil ${profile.name}`}
+                  onClick={() => onEnterProfile(profile.id)}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onEnterProfile(profile.id);
+                    }
+                  }}
+                  className={`group lg-panel rounded-[22px] p-4 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#145937]/60 dark:focus-visible:ring-[#6EE7B7]/60 ${
                     profile.archived ? "opacity-70" : ""
                   }`}
                 >
@@ -360,12 +396,12 @@ export function ProfileHomeView({
                       <div className="flex items-center gap-1">
                         {profile.isDefault && (
                           <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#145937]/10 dark:bg-[#34D399]/15 text-[#145937] dark:text-[#6EE7B7]">
-                            Principal
+                            {t("Principal", "Default")}
                           </span>
                         )}
                         {profile.archived && (
                           <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/6 dark:bg-white/10 text-[#5B6563] dark:text-[#A8B3B6]">
-                            Archivé
+                            {t("Archivé", "Archived")}
                           </span>
                         )}
                       </div>
@@ -391,49 +427,62 @@ export function ProfileHomeView({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => onEnterProfile(profile.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEnterProfile(profile.id);
+                        }}
                         className="flex-1 lg-btn-primary inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-white cursor-pointer"
                       >
-                        <span>Ouvrir</span>
+                        <span>{t("Ouvrir", "Open")}</span>
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => openEditModal(profile)}
-                        title="Modifier ce profil"
-                        aria-label={`Modifier ${profile.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditModal(profile);
+                        }}
+                        title={t("Modifier ce profil", "Edit profile")}
+                        aria-label={t(`Modifier ${profile.name}`, `Edit ${profile.name}`)}
                         className="liquid-glass-btn w-8 h-8 rounded-full inline-flex items-center justify-center text-[#3D4745] dark:text-[#CAD4D6] hover:text-[#145937] dark:hover:text-[#6EE7B7] cursor-pointer shrink-0"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#606B68] dark:text-[#909DA0] px-1">
+                    <div
+                      className="flex items-center justify-between gap-2 text-[11px] text-[#606B68] dark:text-[#909DA0] px-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
-                          onClick={() => handleDuplicate(profile)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDuplicate(profile);
+                          }}
                           className="inline-flex items-center gap-1 hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
-                          <span>Dupliquer</span>
+                          <span>{t("Dupliquer", "Duplicate")}</span>
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            onUpdateProfile(profile.id, { archived: !profile.archived })
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateProfile(profile.id, { archived: !profile.archived });
+                          }}
                           className="inline-flex items-center gap-1 hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
                         >
                           {profile.archived ? (
                             <>
                               <RotateCcw className="w-3 h-3" />
-                              <span>Restaurer</span>
+                              <span>{t("Restaurer", "Restore")}</span>
                             </>
                           ) : (
                             <>
                               <Archive className="w-3 h-3" />
-                              <span>Archiver</span>
+                              <span>{t("Archiver", "Archive")}</span>
                             </>
                           )}
                         </button>
@@ -444,28 +493,35 @@ export function ProfileHomeView({
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => setConfirmDeleteId(null)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setConfirmDeleteId(null);
+                              }}
                               className="hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
                             >
-                              Non
+                              {t("Non", "No")}
                             </button>
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setConfirmDeleteId(null);
                                 onDeleteProfile(profile.id);
                               }}
                               className="font-semibold text-[#A82C2C] dark:text-[#F3A1A1] hover:underline cursor-pointer"
                             >
-                              Oui
+                              {t("Oui", "Yes")}
                             </button>
                           </div>
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(profile.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteId(profile.id);
+                            }}
                             className="p-0.5 hover:text-[#A82C2C] dark:hover:text-[#F3A1A1] transition cursor-pointer"
-                            aria-label={`Supprimer ${profile.name}`}
+                            aria-label={t(`Supprimer ${profile.name}`, `Delete ${profile.name}`)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -479,7 +535,7 @@ export function ProfileHomeView({
             <button
               type="button"
               onClick={openCreateModal}
-              aria-label="Créer un nouveau profil d’étude"
+              aria-label={t("Créer un nouveau profil d’étude", "Create a new study profile")}
               className="group lg-panel h-full min-h-[196px] rounded-[22px] p-5 flex flex-col items-center justify-center gap-3 text-center transition-all hover:-translate-y-0.5 cursor-pointer"
             >
               <div className="w-12 h-12 rounded-full bg-white/75 dark:bg-white/10 border border-white/85 dark:border-white/15 flex items-center justify-center text-[#145937] dark:text-[#6EE7B7] shadow-xs transition-transform group-hover:scale-105">
@@ -487,10 +543,10 @@ export function ProfileHomeView({
               </div>
               <div className="space-y-0.5">
                 <span className="block font-display text-[15px] font-semibold text-[#161B1A] dark:text-[#F1F4F4]">
-                  Nouveau profil
+                  {t("Nouveau profil", "New profile")}
                 </span>
                 <span className="block text-[11px] text-[#56615E] dark:text-[#9CA8AB]">
-                  Créer un espace d’étude
+                  {t("Créer un espace d’étude", "Create a study space")}
                 </span>
               </div>
             </button>
@@ -506,19 +562,27 @@ export function ProfileHomeView({
           aria-modal="true"
           aria-labelledby="profile-modal-title"
         >
-          <div className="w-full max-w-xl lg-panel rounded-[28px] shadow-[0_24px_60px_rgba(12,16,20,0.32)] overflow-hidden animate-portal-bloom">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/8 dark:border-white/10">
+          <div className="w-full max-w-xl lg-panel rounded-[28px] shadow-[0_24px_60px_rgba(12,16,20,0.32)] overflow-visible animate-portal-bloom">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-black/8 dark:border-white/10 rounded-t-[28px]">
               <div>
                 <h2
                   id="profile-modal-title"
                   className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#F1F4F4]"
                 >
-                  {editingProfileId ? "Modifier le profil" : "Créer un espace d’étude"}
+                  {editingProfileId
+                    ? t("Modifier le profil", "Edit profile")
+                    : t("Créer un espace d’étude", "Create a study space")}
                 </h2>
                 <p className="text-xs text-[#55605D] dark:text-[#9CA8AB]">
                   {editingProfileId
-                    ? "Mettez à jour vos matières, votre niveau ou vos objectifs."
-                    : "Il aura sa propre bibliothèque et ses propres réglages IA."}
+                    ? t(
+                        "Mettez à jour vos matières, votre niveau ou vos objectifs.",
+                        "Update your subjects, level, or goals."
+                      )
+                    : t(
+                        "Il aura sa propre bibliothèque et ses propres réglages IA.",
+                        "It will have its own library and AI settings."
+                      )}
                 </p>
               </div>
               <button
@@ -526,119 +590,148 @@ export function ProfileHomeView({
                 onClick={() => {
                   setModalOpen(false);
                   setEditingProfileId(null);
+                  setNameError(null);
                 }}
                 className="p-1.5 rounded-full text-[#4B5950] dark:text-[#A8B3B6] hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer"
-                aria-label="Fermer"
+                aria-label={t("Fermer", "Close")}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
               {error && (
-                <div className="px-3 py-2 rounded-lg bg-[#FBF2F2] border border-[#E5B8B8] text-xs text-[#8E2424]">
+                <div className="animate-error-glow px-3.5 py-2 rounded-full bg-[#DC2626]/10 dark:bg-[#EF4444]/16 border border-[#DC2626]/35 dark:border-[#F87171]/35 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]">
                   {error}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                  Nom du profil *
+                <div className="space-y-1">
+                  <label
+                    htmlFor="profile-name-input"
+                    className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]"
+                  >
+                    {t("Nom du profil *", "Profile name *")}
+                  </label>
                   <input
-                    required
+                    id="profile-name-input"
                     value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Ex : Licence IA, Médecine, Anglais"
-                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
+                    onChange={(e) => {
+                      setForm({ ...form, name: e.target.value });
+                      if (nameError && e.target.value.trim()) setNameError(null);
+                    }}
+                    aria-invalid={Boolean(nameError)}
+                    placeholder={t("Ex : Licence IA, Médecine, Anglais", "e.g. AI Degree, Medicine, English")}
+                    className={`lg-input w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1] transition ${
+                      nameError ? "lg-input-error" : ""
+                    }`}
                   />
-                </label>
+                  {nameError && (
+                    <p
+                      role="alert"
+                      className="animate-error-glow flex items-center gap-1.5 pt-0.5 pl-1 text-[11px] font-medium text-[#DC2626] dark:text-[#F87171]"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] shadow-[0_0_8px_rgba(239,68,68,0.9)] shrink-0" />
+                      <span>{nameError}</span>
+                    </p>
+                  )}
+                </div>
 
-                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                  Spécialité / filière
+                <div className="space-y-1">
+                  <label
+                    htmlFor="profile-specialty-input"
+                    className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]"
+                  >
+                    {t("Spécialité / filière", "Major / Field")}
+                  </label>
                   <input
+                    id="profile-specialty-input"
                     value={form.specialty}
                     onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-                    placeholder="Ex : Machine Learning"
-                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
+                    placeholder={t("Ex : Machine Learning", "e.g. Machine Learning")}
+                    className="lg-input w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                   />
-                </label>
+                </div>
 
-                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                  Niveau d’études
-                  <select
+                <div className="space-y-1">
+                  <span className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
+                    {t("Niveau d’études", "Study level")}
+                  </span>
+                  <LiquidSelect
                     value={form.studyLevel}
-                    onChange={(e) => setForm({ ...form, studyLevel: e.target.value })}
-                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
-                  >
-                    <option>Collège</option>
-                    <option>Lycée</option>
-                    <option>Université / Licence</option>
-                    <option>Master</option>
-                    <option>Formation professionnelle</option>
-                    <option>Apprentissage personnel</option>
-                  </select>
-                </label>
+                    onChange={(v) => setForm({ ...form, studyLevel: v })}
+                    ariaLabel={t("Niveau d’études", "Study level")}
+                    options={[
+                      { value: "Université / Licence", label: t("Université / Licence", "Undergraduate / Bachelor's") },
+                      { value: "Classe préparatoire", label: t("Classe préparatoire", "Preparatory classes") },
+                      { value: "Master", label: t("Master", "Master's") },
+                      { value: "Doctorat", label: t("Doctorat", "PhD / Doctorate") },
+                      { value: "Formation professionnelle", label: t("Formation professionnelle", "Professional training") },
+                      { value: "Apprentissage personnel", label: t("Apprentissage personnel", "Self-learning") },
+                    ]}
+                  />
+                </div>
 
-                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                  Niveau pédagogique de l’IA
-                  <select
+                <div className="space-y-1">
+                  <span className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
+                    {t("Niveau pédagogique de l’IA", "AI explanation level")}
+                  </span>
+                  <LiquidSelect
                     value={form.pedagogicalLevel}
-                    onChange={(e) =>
+                    onChange={(v) =>
                       setForm({
                         ...form,
-                        pedagogicalLevel: e.target.value as StudyProfile["pedagogicalLevel"],
+                        pedagogicalLevel: v as StudyProfile["pedagogicalLevel"],
                       })
                     }
-                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
-                  >
-                    <option>Débutant</option>
-                    <option>Intermédiaire</option>
-                    <option>Avancé</option>
-                  </select>
-                </label>
-
-                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                  Langue des explications
-                  <select
-                    value={form.language}
-                    onChange={(e) => setForm({ ...form, language: e.target.value })}
-                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
-                  >
-                    <option>Français</option>
-                    <option>English</option>
-                    <option>Español</option>
-                    <option>العربية</option>
-                  </select>
-                </label>
-
-                <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                  Établissement (optionnel)
-                  <input
-                    value={form.institution}
-                    onChange={(e) => setForm({ ...form, institution: e.target.value })}
-                    placeholder="Ex : Université, lycée, autodidacte"
-                    className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
+                    ariaLabel={t("Niveau pédagogique de l’IA", "AI explanation level")}
+                    options={[
+                      { value: "Débutant", label: t("Débutant", "Beginner") },
+                      { value: "Intermédiaire", label: t("Intermédiaire", "Intermediate") },
+                      { value: "Avancé", label: t("Avancé", "Advanced") },
+                    ]}
                   />
-                </label>
+                </div>
+
+                <div className="space-y-1 sm:col-span-2">
+                  <span className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
+                    {t("Langue des explications", "Explanation language")}
+                  </span>
+                  <LiquidSelect
+                    value={form.language}
+                    onChange={(v) => setForm({ ...form, language: v })}
+                    ariaLabel={t("Langue des explications", "Explanation language")}
+                    options={[
+                      { value: "Français", label: "Français" },
+                      { value: "English", label: "English" },
+                      { value: "Español", label: "Español" },
+                      { value: "العربية", label: "العربية" },
+                    ]}
+                  />
+                </div>
               </div>
 
               <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                Matières (séparées par des virgules)
+                {t("Matières (séparées par des virgules)", "Subjects (comma-separated)")}
                 <input
                   value={form.subjectsText}
                   onChange={(e) => setForm({ ...form, subjectsText: e.target.value })}
-                  placeholder="Ex : Maths, Algorithmique, Physique"
+                  placeholder={t("Ex : Maths, Algorithmique, Physique", "e.g. Math, Algorithms, Physics")}
                   className="lg-input mt-1 w-full px-3 py-2.5 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
 
               <label className="block text-xs font-medium text-[#2E3C33] dark:text-[#CFD8DA]">
-                Objectif principal (optionnel)
+                {t("Objectif principal (optionnel)", "Main goal (optional)")}
                 <textarea
                   rows={2}
                   value={form.goals}
                   onChange={(e) => setForm({ ...form, goals: e.target.value })}
-                  placeholder="Ex : Réussir mes partiels de juin, maîtriser les bases du Python…"
+                  placeholder={t(
+                    "Ex : Réussir mes partiels de juin, maîtriser les bases du Python…",
+                    "e.g. Ace June exams, master Python fundamentals…"
+                  )}
                   className="lg-input mt-1 w-full px-3 py-2 text-sm rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
@@ -649,10 +742,11 @@ export function ProfileHomeView({
                   onClick={() => {
                     setModalOpen(false);
                     setEditingProfileId(null);
+                    setNameError(null);
                   }}
                   className="px-4 py-2 text-xs font-medium text-[#4B5950] dark:text-[#A8B3B6] hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
                 >
-                  Annuler
+                  {t("Annuler", "Cancel")}
                 </button>
                 <button
                   type="submit"
@@ -660,7 +754,11 @@ export function ProfileHomeView({
                   className="lg-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold disabled:opacity-60 cursor-pointer"
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{editingProfileId ? "Enregistrer" : "Créer et ouvrir"}</span>
+                  <span>
+                    {editingProfileId
+                      ? t("Enregistrer", "Save")
+                      : t("Créer et ouvrir", "Create & open")}
+                  </span>
                 </button>
               </div>
             </form>

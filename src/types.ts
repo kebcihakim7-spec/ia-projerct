@@ -12,7 +12,14 @@ export type StudioTool = "transform" | "quiz" | "exercises" | "visuals" | "histo
 
 export type SourceMode = "course_plus_general" | "course_only";
 
-export type StudyTag = "examen" | "devoir" | "important" | "à revoir" | "terminé";
+export type StudyTag =
+  | "cours"
+  | "devoir"
+  | "examen"
+  | "exercice"
+  | "important"
+  | "à revoir"
+  | "terminé";
 
 export interface StudyProfile {
   id: string;

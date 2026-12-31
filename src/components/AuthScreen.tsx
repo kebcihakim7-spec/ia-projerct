@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { auth, googleProvider } from "../firebase";
 import { useTheme } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 import { EtudeLabMark } from "./EtudeLabMark";
 import { ThemeToggle } from "./ThemeToggle";
 import liquidHeroImg from "../assets/images/auth_liquid_glass_hero.jpg";
@@ -103,6 +104,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
   const [showPassword, setShowPassword] = useState(false);
 
   const { isDark } = useTheme();
+  const { lang, setLang, t } = useLanguage();
   const prevDarkRef = useRef(isDark);
   const [igniteKey, setIgniteKey] = useState(0);
 
@@ -170,7 +172,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
       return;
     }
     if (!email.trim() || !password) {
-      setError("Saisis ton e-mail et ton mot de passe.");
+      setError(t("Saisis ton e-mail et ton mot de passe.", "Enter your email and password."));
       return;
     }
     setLoading(true);
@@ -190,15 +192,15 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
   const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError("Complète ton adresse e-mail et ton mot de passe.");
+      setError(t("Complète ton adresse e-mail et ton mot de passe.", "Fill in your email and password."));
       return;
     }
     if (password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+      setError(t("Le mot de passe doit contenir au moins 6 caractères.", "Password must be at least 6 characters."));
       return;
     }
     if (password !== confirmPassword) {
-      setError("Les deux mots de passe ne correspondent pas.");
+      setError(t("Les deux mots de passe ne correspondent pas.", "Passwords do not match."));
       return;
     }
 
@@ -221,7 +223,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
       setConfirmPassword("");
       setEmail(savedEmail);
       setMode("login");
-      setNotice("Compte créé. Connecte-toi avec tes identifiants.");
+      setNotice(t("Compte créé. Connecte-toi avec tes identifiants.", "Account created. Sign in with your credentials."));
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {
@@ -234,14 +236,19 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      setError("Indique d'abord ton adresse e-mail.");
+      setError(t("Indique d'abord ton adresse e-mail.", "Enter your email address first."));
       return;
     }
     setLoading(true);
     setError(null);
     try {
       await sendPasswordResetEmail(auth, email.trim());
-      setNotice("E-mail de réinitialisation envoyé à " + email.trim() + ".");
+      setNotice(
+        t(
+          "E-mail de réinitialisation envoyé à " + email.trim() + ".",
+          "Password reset email sent to " + email.trim() + "."
+        )
+      );
     } catch (err) {
       setError(mapFirebaseAuthError(err));
     } finally {
@@ -314,8 +321,17 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
         className="pointer-events-none absolute inset-0 bg-[#D4DAD2]/45 lg:bg-transparent dark:bg-[#0A130E]/25 dark:lg:bg-transparent transition-colors"
       />
 
-      {/* Top-right floating theme switch */}
-      <div className="fixed top-5 right-5 z-20">
+      {/* Top-right floating language & theme switch */}
+      <div className="fixed top-5 right-5 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setLang(lang === "fr" ? "en" : "fr")}
+          className="liquid-glass-btn h-[34px] px-3 rounded-full text-[11px] font-semibold tracking-wide text-[#2A372F] dark:text-[#E2EDE6] cursor-pointer"
+          aria-label={t("Passer en anglais", "Switch to French")}
+          title={t("Passer en anglais", "Switch to French")}
+        >
+          {lang === "fr" ? "FR" : "EN"}
+        </button>
         <ThemeToggle variant="pill" />
       </div>
 
@@ -335,7 +351,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                 <EtudeLabMark className="w-8 h-7" />
               </div>
               <h1 className="text-[22px] font-semibold tracking-tight text-[#16201A]">
-                {mode === "login" ? "ÉtudeLab" : "Créer un compte"}
+                {mode === "login" ? "ÉtudeLab" : t("Créer un compte", "Create an account")}
               </h1>
             </div>
 
@@ -347,12 +363,17 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
             )}
 
             {error && (
-              <div className="relative mb-4 rounded-2xl bg-[#7F1D1D]/10 border border-[#7F1D1D]/25 px-4 py-2 text-xs text-[#6B1818] text-center">
-                {error}
+              <div
+                role="alert"
+                className="animate-error-glow relative mb-4 flex items-center justify-center gap-2 rounded-full bg-[#DC2626]/12 dark:bg-[#EF4444]/16 border border-[#DC2626]/35 dark:border-[#F87171]/35 px-4 py-2 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5] text-center"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] shadow-[0_0_8px_rgba(239,68,68,0.9)] shrink-0" />
+                <span>{error}</span>
               </div>
             )}
 
             <form
+              noValidate
               onSubmit={mode === "login" ? handleLogin : handleRegister}
               className="relative space-y-3"
             >
@@ -364,7 +385,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nom complet"
+                    placeholder={t("Nom complet", "Full name")}
                     className="liquid-glass-field w-full rounded-full pl-11 pr-4 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                   />
                 </div>
@@ -378,7 +399,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                   required={!(mode === "login" && onDemoLogin)}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Adresse e-mail"
+                  placeholder={t("Adresse e-mail", "Email address")}
                   autoComplete="email"
                   className="liquid-glass-field w-full rounded-full pl-11 pr-4 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                 />
@@ -393,7 +414,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                   minLength={mode === "login" && onDemoLogin ? undefined : 6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mot de passe"
+                  placeholder={t("Mot de passe", "Password")}
                   autoComplete={mode === "login" ? "current-password" : "new-password"}
                   className="liquid-glass-field w-full rounded-full pl-11 pr-11 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                 />
@@ -401,7 +422,11 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4C5A50] hover:text-[#145937] cursor-pointer transition-colors"
-                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  aria-label={
+                    showPassword
+                      ? t("Masquer le mot de passe", "Hide password")
+                      : t("Afficher le mot de passe", "Show password")
+                  }
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -417,7 +442,7 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                     minLength={6}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirmer le mot de passe"
+                    placeholder={t("Confirmer le mot de passe", "Confirm password")}
                     autoComplete="new-password"
                     className="liquid-glass-field w-full rounded-full pl-11 pr-4 py-3 text-sm text-[#16201A] placeholder:text-[#5C6960] focus:outline-none focus:bg-white/75 focus:border-[#145937]/55 focus:shadow-[0_0_0_3px_rgba(20,89,55,0.14)] transition"
                   />
@@ -433,14 +458,14 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                       onChange={(e) => setRememberMe(e.target.checked)}
                       className="w-3.5 h-3.5 rounded accent-[#145937] cursor-pointer"
                     />
-                    <span>Se souvenir</span>
+                    <span>{t("Se souvenir", "Remember me")}</span>
                   </label>
                   <button
                     type="button"
                     onClick={handleForgotPassword}
                     className="hover:text-[#0D3F27] underline underline-offset-2 cursor-pointer transition-colors"
                   >
-                    Mot de passe oublié ?
+                    {t("Mot de passe oublié ?", "Forgot password?")}
                   </button>
                 </div>
               )}
@@ -454,11 +479,11 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                 <span>
                   {loading
                     ? mode === "login"
-                      ? "Connexion…"
-                      : "Création…"
+                      ? t("Connexion…", "Signing in…")
+                      : t("Création…", "Creating…")
                     : mode === "login"
-                      ? "Se connecter"
-                      : "Créer mon compte"}
+                      ? t("Se connecter", "Sign in")
+                      : t("Créer mon compte", "Create account")}
                 </span>
               </button>
             </form>
@@ -490,7 +515,9 @@ export function AuthScreen({ onRegisterGuardChange, onDemoLogin }: AuthScreenPro
                 onClick={() => switchMode(mode === "login" ? "register" : "login")}
                 className="font-medium text-[#145937] hover:text-[#0D3F27] underline underline-offset-2 cursor-pointer transition-colors"
               >
-                {mode === "login" ? "Créer un compte" : "Déjà un compte ? Se connecter"}
+                {mode === "login"
+                  ? t("Créer un compte", "Create an account")
+                  : t("Déjà un compte ? Se connecter", "Already have an account? Sign in")}
               </button>
             </p>
           </div>

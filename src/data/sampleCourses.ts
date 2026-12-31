@@ -118,7 +118,7 @@ Les deux brins étant antiparallèles, la synthèse se fait en continu sur le br
     subject: "Physique",
     chapter: "Chapitre 3 — Gravitation",
     collectionName: "Examen final",
-    level: "Lycée / Licence",
+    level: "Université / Licence",
     language: "Français",
     durationMin: 16,
     analysisStatus: "terminé",

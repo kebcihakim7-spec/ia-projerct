@@ -1,6 +1,16 @@
-import { useRef, useState } from "react";
-import { AlertTriangle, Check, Loader2, Sparkles, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  Loader2,
+  Sparkles,
+  Tag,
+  Upload,
+  X,
+} from "lucide-react";
 import { extractCourse, fileToBase64 } from "../api";
+import { useLanguage } from "../hooks/useLanguage";
 import type { CourseDoc, CourseSection, StudyProfile, StudyTag } from "../types";
 
 interface CourseImportModalProps {
@@ -13,7 +23,120 @@ interface CourseImportModalProps {
   ) => Promise<void>;
 }
 
-const ALL_TAGS: StudyTag[] = ["examen", "devoir", "important", "à revoir", "terminé"];
+const ALL_TAGS: Array<{ value: StudyTag; fr: string; en: string }> = [
+  { value: "cours", fr: "Cours", en: "Lecture" },
+  { value: "devoir", fr: "Devoir", en: "Homework" },
+  { value: "examen", fr: "Examen", en: "Exam" },
+  { value: "exercice", fr: "Exercice", en: "Exercise" },
+  { value: "important", fr: "Important", en: "Important" },
+  { value: "à revoir", fr: "À revoir", en: "To review" },
+  { value: "terminé", fr: "Terminé", en: "Done" },
+];
+
+function ClassifyPopover({
+  selectedTags,
+  onToggleTag,
+  placement = "top",
+}: {
+  selectedTags: string[];
+  onToggleTag: (tag: StudyTag) => void;
+  placement?: "top" | "bottom";
+}) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-full transition cursor-pointer whitespace-nowrap ${
+          selectedTags.length > 0
+            ? "bg-[#145937]/12 dark:bg-[#34D399]/18 border border-[#145937]/30 dark:border-[#34D399]/40 text-[#145937] dark:text-[#6EE7B7]"
+            : "liquid-glass-btn text-[#2E3836] dark:text-[#E1E7E9]"
+        }`}
+      >
+        <Tag className="w-3.5 h-3.5 shrink-0" />
+        <span>
+          {selectedTags.length > 0
+            ? t(`Classer (${selectedTags.length})`, `Tag (${selectedTags.length})`)
+            : t("Classer", "Tag")}
+        </span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-multiselectable="true"
+          aria-label={t("Classer ce document", "Tag this document")}
+          className={`animate-dropdown-liquid absolute right-0 sm:left-0 sm:right-auto w-56 p-1.5 rounded-[20px] lg-panel z-50 shadow-[0_18px_44px_rgba(12,16,20,0.22)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.58)] ${
+            placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"
+          }`}
+        >
+          <p className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wide text-[#5B6563] dark:text-[#98A4A8]">
+            {t("Étiquettes du document", "Document tags")}
+          </p>
+          <div className="space-y-0.5">
+            {ALL_TAGS.map((tag) => {
+              const selected = selectedTags.includes(tag.value);
+              return (
+                <button
+                  key={tag.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => onToggleTag(tag.value)}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                    selected
+                      ? "bg-[#145937]/12 dark:bg-[#34D399]/18 text-[#145937] dark:text-[#6EE7B7]"
+                      : "text-[#2E3836] dark:text-[#D5DEE0] hover:bg-black/5 dark:hover:bg-white/8"
+                  }`}
+                >
+                  <span>{t(tag.fr, tag.en)}</span>
+                  <span
+                    className={`w-4 h-4 rounded-full inline-flex items-center justify-center border transition ${
+                      selected
+                        ? "bg-[#145937] border-[#145937] dark:bg-[#34D399] dark:border-[#34D399] text-white dark:text-[#0B1410]"
+                        : "border-black/15 dark:border-white/20"
+                    }`}
+                  >
+                    {selected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function CourseImportModal({
   open,
@@ -22,6 +145,7 @@ export function CourseImportModal({
   existingTitles,
   onSaveCourse,
 }: CourseImportModalProps) {
+  const { t } = useLanguage();
   const [step, setStep] = useState<"input" | "review">("input");
   const [rawText, setRawText] = useState("");
   const [file, setFile] = useState<{ name: string; base64: string; mimeType: string } | null>(null);
@@ -29,7 +153,7 @@ export function CourseImportModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Editable review state (§6.3 Human correction of AI analysis!)
+  // Editable review state
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState(profile.subjects[0] || "");
   const [chapter, setChapter] = useState("");
@@ -46,7 +170,7 @@ export function CourseImportModal({
   if (!open) return null;
 
   const isDuplicate = existingTitles.some(
-    (t) => t.trim().toLowerCase() === title.trim().toLowerCase() && title.trim().length > 0
+    (item) => item.trim().toLowerCase() === title.trim().toLowerCase() && title.trim().length > 0
   );
 
   const handleFilePick = async (picked: File | null) => {
@@ -60,20 +184,30 @@ export function CourseImportModal({
     }
     try {
       if (picked.size > 12 * 1024 * 1024) {
-        setError("Fichier trop volumineux (limite recommandée : 12 Mo). Essayez de le découper ou de le compresser.");
+        setError(
+          t(
+            "Fichier trop volumineux (limite recommandée : 12 Mo). Essayez de le découper ou de le compresser.",
+            "File is too large (recommended limit: 12 MB). Try splitting or compressing it."
+          )
+        );
         return;
       }
       const enc = await fileToBase64(picked);
       setFile({ name: picked.name, base64: enc.base64, mimeType: enc.mimeType });
     } catch {
-      setError("Impossible de lire ce fichier.");
+      setError(t("Impossible de lire ce fichier.", "Unable to read this file."));
     }
   };
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rawText.trim() && !file) {
-      setError("Collez un texte ou importez un PDF, une image ou un fichier texte.");
+      setError(
+        t(
+          "Collez un texte ou importez un PDF, une image ou un fichier texte.",
+          "Paste some text or upload a PDF, image, or text file."
+        )
+      );
       return;
     }
     setLoading(true);
@@ -96,7 +230,11 @@ export function CourseImportModal({
       setUncertainties(res.uncertainties || []);
       setStep("review");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur lors de l'analyse du document.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("Erreur lors de l'analyse du document.", "Error analyzing the document.")
+      );
     } finally {
       setLoading(false);
     }
@@ -104,7 +242,7 @@ export function CourseImportModal({
 
   const handleConfirmSave = async () => {
     if (!title.trim()) {
-      setError("Le titre est obligatoire.");
+      setError(t("Le titre est obligatoire.", "Title is required."));
       return;
     }
     setSaving(true);
@@ -134,30 +272,49 @@ export function CourseImportModal({
       setRawText("");
       setFile(null);
       setTitle("");
+      setChapter("");
+      setCollectionName("");
       setTags([]);
+      setError(null);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sauvegarde impossible.");
+      setError(
+        err instanceof Error ? err.message : t("Sauvegarde impossible.", "Could not save.")
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  const toggleTag = (t: string) => {
-    setTags((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
+  const toggleTag = (tag: string) => {
+    setTags((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]));
+  };
+
+  const getTagLabel = (val: string) => {
+    const found = ALL_TAGS.find((item) => item.value === val);
+    return found ? t(found.fr, found.en) : val;
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4 overflow-y-auto">
-      <div className="w-full max-w-2xl bg-white border border-[#E4E7EC] rounded-2xl shadow-lg overflow-hidden my-6">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E7EC]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#090D10]/45 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl lg-panel rounded-[28px] shadow-[0_24px_70px_rgba(9,13,16,0.34)] my-6 overflow-visible animate-soft-reveal">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/8 dark:border-white/10">
           <div>
-            <h2 className="text-base font-semibold text-[#101828]">
-              {step === "input" ? "Importer un cours" : "Vérifier et corriger l'analyse IA"}
+            <h2 className="font-display text-lg font-semibold text-[#161B1A] dark:text-[#F4F7F6]">
+              {step === "input"
+                ? t("Importer un cours", "Import a course")
+                : t("Vérifier et corriger l’analyse IA", "Review and edit AI analysis")}
             </h2>
-            <p className="text-xs text-[#667085]">Profil actif : {profile.name}</p>
+            <p className="text-xs text-[#5B6563] dark:text-[#98A4A8]">
+              {t("Profil actif :", "Active profile:")} {profile.name}
+            </p>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 text-[#667085] cursor-pointer" aria-label="Fermer">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full text-[#5B6563] dark:text-[#98A4A8] hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer transition"
+            aria-label={t("Fermer", "Close")}
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -172,9 +329,14 @@ export function CourseImportModal({
               className="hidden"
             />
             {file ? (
-              <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg text-xs text-[#1E40AF]">
+              <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#145937]/10 dark:bg-[#34D399]/14 border border-[#145937]/25 dark:border-[#34D399]/30 text-xs text-[#145937] dark:text-[#6EE7B7]">
                 <span className="truncate font-medium">{file.name}</span>
-                <button type="button" onClick={() => setFile(null)} className="cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => setFile(null)}
+                  className="p-0.5 rounded-full hover:bg-black/8 dark:hover:bg-white/10 cursor-pointer"
+                  aria-label={t("Retirer le fichier", "Remove file")}
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -182,46 +344,96 @@ export function CourseImportModal({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="w-full py-4 border border-dashed border-[#CBD5E1] bg-[#F9FAFB] rounded-lg text-xs font-medium text-[#475467] flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-5 border border-dashed border-black/18 dark:border-white/20 bg-white/45 dark:bg-white/[0.04] hover:bg-white/65 dark:hover:bg-white/[0.08] rounded-2xl text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2] flex items-center justify-center gap-2 cursor-pointer transition"
               >
-                <Upload className="w-4 h-4" />
-                <span>Importer PDF (y compris scanné), image JPG/PNG, TXT ou MD (max 12 Mo)</span>
+                <Upload className="w-4 h-4 text-[#145937] dark:text-[#6EE7B7]" />
+                <span>
+                  {t(
+                    "Importer PDF (y compris scanné), image JPG/PNG, TXT ou MD (max 12 Mo)",
+                    "Upload PDF (including scanned), JPG/PNG image, TXT or MD (max 12 MB)"
+                  )}
+                </span>
               </button>
             )}
 
-            <label className="block text-xs font-medium text-[#344054]">
-              Ou coller le texte du cours
+            <label className="block text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2]">
+              {t("Ou coller le texte du cours", "Or paste course text")}
               <textarea
                 rows={7}
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                placeholder="Collez vos notes, un chapitre ou un plan…"
-                className="mt-1 w-full px-3.5 py-2.5 text-sm bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg"
+                placeholder={t(
+                  "Collez vos notes, un chapitre ou un plan…",
+                  "Paste your notes, a chapter, or an outline…"
+                )}
+                className="mt-1.5 lg-input w-full px-3.5 py-2.5 text-sm rounded-2xl text-[#161B1A] dark:text-[#EDF0F1]"
               />
             </label>
 
-            {error && <p className="text-xs text-[#BE123C] bg-[#FFF1F2] p-3 rounded-lg">{error}</p>}
+            {tags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[#5B6563] dark:text-[#98A4A8] mr-1">
+                  {t("Classé dans :", "Tagged as:")}
+                </span>
+                {tags.map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => toggleTag(val)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#145937]/12 dark:bg-[#34D399]/18 text-[#145937] dark:text-[#6EE7B7] hover:opacity-80 cursor-pointer transition"
+                    title={t("Retirer cette étiquette", "Remove tag")}
+                  >
+                    <span>#{getTagLabel(val)}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                ))}
+              </div>
+            )}
 
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 text-xs text-[#475467] cursor-pointer">
-                Annuler
-              </button>
+            {error && (
+              <p className="animate-error-glow text-xs font-medium text-[#B42318] dark:text-[#FCA5A5] bg-[#FEE4E2]/80 dark:bg-[#7A271A]/30 border border-[#F04438]/30 px-3.5 py-2.5 rounded-2xl">
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-black/6 dark:border-white/8">
               <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-medium text-white bg-[#1D4ED8] rounded-lg disabled:opacity-60 cursor-pointer"
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-xs font-medium text-[#54605D] dark:text-[#A4B0B3] hover:text-[#161B1A] dark:hover:text-white cursor-pointer transition"
               >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                <span>{loading ? "Analyse OCR et structure…" : "Analyser le document"}</span>
+                {t("Annuler", "Cancel")}
               </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <ClassifyPopover selectedTags={tags} onToggleTag={toggleTag} placement="top" />
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="lg-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-full disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                >
+                  {loading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-4 h-4" />
+                  )}
+                  <span>
+                    {loading
+                      ? t("Analyse OCR et structure…", "Analyzing document…")
+                      : t("Analyser le document", "Analyze document")}
+                  </span>
+                </button>
+              </div>
             </div>
           </form>
         ) : (
           <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
             {uncertainties.length > 0 && (
-              <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] space-y-1">
+              <div className="p-3.5 rounded-2xl bg-[#FFFBEB] dark:bg-[#F59E0B]/15 border border-[#FDE68A] dark:border-[#F59E0B]/30 text-xs text-[#92400E] dark:text-[#FCD34D] space-y-1">
                 <p className="font-semibold flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4" /> Points à vérifier (lecture incertaine)
+                  <AlertTriangle className="w-4 h-4" />
+                  {t("Points à vérifier (lecture incertaine)", "Items to verify (uncertain OCR)")}
                 </p>
                 {uncertainties.map((u, i) => (
                   <p key={i}>• {u}</p>
@@ -230,76 +442,89 @@ export function CourseImportModal({
             )}
 
             {isDuplicate && (
-              <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E]">
-                Attention : un cours portant le même titre existe déjà dans ce profil.
+              <div className="p-3 rounded-2xl bg-[#FFFBEB] dark:bg-[#F59E0B]/15 border border-[#FDE68A] dark:border-[#F59E0B]/30 text-xs text-[#92400E] dark:text-[#FCD34D]">
+                {t(
+                  "Attention : un cours portant le même titre existe déjà dans ce profil.",
+                  "Warning: a course with the same title already exists in this profile."
+                )}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="text-xs font-medium text-[#344054]">
-                Titre détecté (modifiable)
+              <label className="text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2]">
+                {t("Titre détecté (modifiable)", "Detected title (editable)")}
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg"
+                  className="mt-1 lg-input w-full px-3.5 py-2 text-sm rounded-2xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
-              <label className="text-xs font-medium text-[#344054]">
-                Matière
+              <label className="text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2]">
+                {t("Matière", "Subject")}
                 <input
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg"
+                  className="mt-1 lg-input w-full px-3.5 py-2 text-sm rounded-2xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
-              <label className="text-xs font-medium text-[#344054]">
-                Chapitre (optionnel)
+              <label className="text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2]">
+                {t("Chapitre (optionnel)", "Chapter (optional)")}
                 <input
                   value={chapter}
                   onChange={(e) => setChapter(e.target.value)}
-                  placeholder="Ex : Chapitre 2"
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg"
+                  placeholder={t("Ex : Chapitre 2", "e.g. Chapter 2")}
+                  className="mt-1 lg-input w-full px-3.5 py-2 text-sm rounded-2xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
-              <label className="text-xs font-medium text-[#344054]">
-                Collection (optionnel)
+              <label className="text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2]">
+                {t("Collection (optionnel)", "Collection (optional)")}
                 <input
                   value={collectionName}
                   onChange={(e) => setCollectionName(e.target.value)}
-                  placeholder="Ex : Examen final"
-                  className="mt-1 w-full px-3 py-2 text-sm bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg"
+                  placeholder={t("Ex : Examen final", "e.g. Final exam")}
+                  className="mt-1 lg-input w-full px-3.5 py-2 text-sm rounded-2xl text-[#161B1A] dark:text-[#EDF0F1]"
                 />
               </label>
             </div>
 
             <div>
-              <p className="text-xs font-medium text-[#344054] mb-1.5">Étiquettes</p>
-              <div className="flex flex-wrap gap-2">
-                {ALL_TAGS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => toggleTag(t)}
-                    className={`px-2.5 py-1 text-xs rounded-md border cursor-pointer ${
-                      tags.includes(t)
-                        ? "bg-[#EFF6FF] border-[#1D4ED8] text-[#1D4ED8] font-medium"
-                        : "bg-white border-[#E4E7EC] text-[#475467]"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+              <p className="text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2] mb-2">
+                {t("Étiquettes", "Tags")}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_TAGS.map((tag) => {
+                  const selected = tags.includes(tag.value);
+                  return (
+                    <button
+                      key={tag.value}
+                      type="button"
+                      onClick={() => toggleTag(tag.value)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-full border transition cursor-pointer ${
+                        selected
+                          ? "bg-[#145937]/12 dark:bg-[#34D399]/18 border-[#145937]/35 dark:border-[#34D399]/40 text-[#145937] dark:text-[#6EE7B7]"
+                          : "liquid-glass-btn text-[#4B5654] dark:text-[#C5CFD2]"
+                      }`}
+                    >
+                      {t(tag.fr, tag.en)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div>
-              <p className="text-xs font-medium text-[#344054] mb-1.5">
-                Plan détecté ({sections.length} section{sections.length > 1 ? "s" : ""})
+              <p className="text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2] mb-1.5">
+                {t(
+                  `Plan détecté (${sections.length} section${sections.length > 1 ? "s" : ""})`,
+                  `Detected outline (${sections.length} section${sections.length === 1 ? "" : "s"})`
+                )}
               </p>
               <div className="space-y-2">
                 {sections.map((sec, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-[#667085] w-5">{idx + 1}.</span>
+                    <span className="font-mono text-xs text-[#667085] dark:text-[#98A4A8] w-5">
+                      {idx + 1}.
+                    </span>
                     <input
                       value={sec.title}
                       onChange={(e) => {
@@ -307,41 +532,56 @@ export function CourseImportModal({
                         copy[idx] = { ...sec, title: e.target.value };
                         setSections(copy);
                       }}
-                      className="flex-1 px-2.5 py-1.5 text-xs bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg"
+                      className="lg-input flex-1 px-3 py-1.5 text-xs rounded-xl text-[#161B1A] dark:text-[#EDF0F1]"
                     />
                   </div>
                 ))}
               </div>
             </div>
 
-            <label className="block text-xs font-medium text-[#344054]">
-              Contenu extrait (modifiable avant sauvegarde)
+            <label className="block text-xs font-medium text-[#3B4644] dark:text-[#C5CFD2]">
+              {t(
+                "Contenu extrait (modifiable avant sauvegarde)",
+                "Extracted content (editable before saving)"
+              )}
               <textarea
                 rows={6}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="mt-1 w-full px-3 py-2 text-xs bg-[#F9FAFB] border border-[#E4E7EC] rounded-lg font-sans"
+                className="mt-1 lg-input w-full px-3.5 py-2.5 text-xs rounded-2xl font-sans text-[#161B1A] dark:text-[#EDF0F1]"
               />
             </label>
 
-            {error && <p className="text-xs text-[#BE123C] bg-[#FFF1F2] p-3 rounded-lg">{error}</p>}
+            {error && (
+              <p className="animate-error-glow text-xs font-medium text-[#B42318] dark:text-[#FCA5A5] bg-[#FEE4E2]/80 dark:bg-[#7A271A]/30 border border-[#F04438]/30 px-3.5 py-2.5 rounded-2xl">
+                {error}
+              </p>
+            )}
 
-            <div className="flex justify-between items-center pt-2">
+            <div className="flex justify-between items-center pt-2 border-t border-black/6 dark:border-white/8">
               <button
                 type="button"
                 onClick={() => setStep("input")}
-                className="px-4 py-2 text-xs text-[#475467] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-[#54605D] dark:text-[#A4B0B3] hover:text-[#161B1A] dark:hover:text-white cursor-pointer"
               >
-                ← Revenir
+                {t("← Revenir", "← Back")}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-white bg-[#1D4ED8] rounded-lg disabled:opacity-60 cursor-pointer"
+                className="lg-btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold rounded-full disabled:opacity-60 cursor-pointer"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                <span>{saving ? "Enregistrement…" : "Valider et enregistrer dans le profil"}</span>
+                {saving ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Check className="w-4 h-4" />
+                )}
+                <span>
+                  {saving
+                    ? t("Enregistrement…", "Saving…")
+                    : t("Valider et enregistrer dans le profil", "Confirm and save to profile")}
+                </span>
               </button>
             </div>
           </div>

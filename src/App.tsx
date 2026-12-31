@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { auth } from "./firebase";
+import { useLanguage } from "./hooks/useLanguage";
 import {
   createCourse,
   createProfile,
@@ -109,16 +110,17 @@ class AppErrorBoundary extends Component<
   }
 }
 
-const STUDIO_TABS: Array<{ id: StudioTool; label: string; icon: typeof Sparkles }> = [
-  { id: "transform", label: "Transformer", icon: FileText },
-  { id: "quiz", label: "Quiz", icon: Sparkles },
-  { id: "exercises", label: "Exercices", icon: Calculator },
-  { id: "visuals", label: "Visuels", icon: Layers },
-  { id: "history", label: "Historique", icon: History },
-  { id: "notes", label: "Notes perso", icon: Save },
+const STUDIO_TABS: Array<{ id: StudioTool; fr: string; en: string; icon: typeof Sparkles }> = [
+  { id: "transform", fr: "Transformer", en: "Transform", icon: FileText },
+  { id: "quiz", fr: "Quiz", en: "Quiz", icon: Sparkles },
+  { id: "exercises", fr: "Exercices", en: "Exercises", icon: Calculator },
+  { id: "visuals", fr: "Visuels", en: "Visuals", icon: Layers },
+  { id: "history", fr: "Historique", en: "History", icon: History },
+  { id: "notes", fr: "Notes perso", en: "Notes", icon: Save },
 ];
 
 function ÉtudeLabShell() {
+  const { t } = useLanguage();
   const [user, setUser] = useState<User | DemoSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -418,7 +420,7 @@ function ÉtudeLabShell() {
     return (
       <div className="min-h-screen etudelab-canvas flex items-center justify-center gap-2 text-sm text-[#4B5950]">
         <Loader2 className="w-5 h-5 animate-spin text-[#145937]" />
-        <span>Ouverture de votre espace Étude Lab…</span>
+        <span>{t("Ouverture de votre espace ÉtudeLab…", "Opening your ÉtudeLab workspace…")}</span>
       </div>
     );
   }
@@ -488,6 +490,7 @@ function ÉtudeLabShell() {
       activeProfile={activeProfile}
       nav={nav}
       courseCount={courses.length}
+      userEmail={user.email || ""}
       onSelectNav={(next) => setNav(next)}
       onSwitchProfileHome={() => setEnteredWorkspace(false)}
       onSignOut={handleSignOut}
@@ -639,14 +642,14 @@ function ÉtudeLabShell() {
                       )}
 
                       <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#D9E2DB]">
-                        {STUDIO_TABS.map((t) => {
-                          const Icon = t.icon;
-                          const active = studioTool === t.id;
+                        {STUDIO_TABS.map((tab) => {
+                          const Icon = tab.icon;
+                          const active = studioTool === tab.id;
                           return (
                             <button
-                              key={t.id}
+                              key={tab.id}
                               type="button"
-                              onClick={() => setStudioTool(t.id)}
+                              onClick={() => setStudioTool(tab.id)}
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
                                 active
                                   ? "bg-[#DDEAE1] text-[#0E4228]"
@@ -654,7 +657,7 @@ function ÉtudeLabShell() {
                               }`}
                             >
                               <Icon className="w-3.5 h-3.5" />
-                              {t.label}
+                              {t(tab.fr, tab.en)}
                             </button>
                           );
                         })}

@@ -4,7 +4,6 @@ import {
   BookOpen,
   Box,
   Calculator,
-  LogOut,
   Menu,
   MessageSquare,
   Settings2,
@@ -14,13 +13,15 @@ import {
   X,
 } from "lucide-react";
 import type { NavSection, StudyProfile } from "../types";
+import { useLanguage } from "../hooks/useLanguage";
 import { EtudeLabMark } from "./EtudeLabMark";
-import { ThemeToggle } from "./ThemeToggle";
+import { SettingsButton } from "./SettingsButton";
 
 interface SidebarLayoutProps {
   activeProfile: StudyProfile;
   nav: NavSection;
   courseCount: number;
+  userEmail?: string;
   onSelectNav: (nav: NavSection) => void;
   onSwitchProfileHome: () => void;
   onSignOut: () => void;
@@ -28,43 +29,51 @@ interface SidebarLayoutProps {
 }
 
 const NAV_GROUPS: Array<{
-  title: string;
-  items: Array<{ id: NavSection; label: string; icon: typeof BookOpen }>;
+  id: string;
+  fr: string;
+  en: string;
+  items: Array<{ id: NavSection; fr: string; en: string; icon: typeof BookOpen }>;
 }> = [
   {
-    title: "Étudier",
+    id: "study",
+    fr: "Étudier",
+    en: "Study",
     items: [
-      { id: "library", label: "Bibliothèque", icon: BookOpen },
-      { id: "studio", label: "Studio de révision", icon: Sparkles },
-      { id: "professor", label: "Professeur IA", icon: MessageSquare },
+      { id: "library", fr: "Bibliothèque", en: "Library", icon: BookOpen },
+      { id: "studio", fr: "Studio de révision", en: "Study Studio", icon: Sparkles },
+      { id: "professor", fr: "Professeur IA", en: "AI Tutor", icon: MessageSquare },
     ],
   },
   {
-    title: "Explorer & pratiquer",
+    id: "explore",
+    fr: "Explorer & pratiquer",
+    en: "Explore & Practice",
     items: [
-      { id: "lab3d", label: "Lab 3D", icon: Box },
-      { id: "videos", label: "Vidéos", icon: Video },
-      { id: "solver", label: "Solveur", icon: Calculator },
+      { id: "lab3d", fr: "Lab 3D", en: "3D Lab", icon: Box },
+      { id: "videos", fr: "Vidéos", en: "Videos", icon: Video },
+      { id: "solver", fr: "Solveur", en: "Solver", icon: Calculator },
     ],
   },
   {
-    title: "Mon espace",
+    id: "space",
+    fr: "Mon espace",
+    en: "My Space",
     items: [
-      { id: "progress", label: "Progression", icon: TrendingUp },
-      { id: "profile", label: "Réglages du profil", icon: Settings2 },
+      { id: "progress", fr: "Progression", en: "Progress", icon: TrendingUp },
+      { id: "profile", fr: "Réglages du profil", en: "Profile settings", icon: Settings2 },
     ],
   },
 ];
 
-const NAV_LABELS: Record<NavSection, string> = {
-  library: "Bibliothèque",
-  studio: "Studio de révision",
-  professor: "Professeur IA",
-  lab3d: "Lab 3D",
-  videos: "Vidéos",
-  solver: "Solveur",
-  progress: "Progression",
-  profile: "Réglages du profil",
+const NAV_LABELS: Record<NavSection, { fr: string; en: string }> = {
+  library: { fr: "Bibliothèque", en: "Library" },
+  studio: { fr: "Studio de révision", en: "Study Studio" },
+  professor: { fr: "Professeur IA", en: "AI Tutor" },
+  lab3d: { fr: "Lab 3D", en: "3D Lab" },
+  videos: { fr: "Vidéos", en: "Videos" },
+  solver: { fr: "Solveur", en: "Solver" },
+  progress: { fr: "Progression", en: "Progress" },
+  profile: { fr: "Réglages du profil", en: "Profile settings" },
 };
 
 function getInitials(name: string): string {
@@ -78,12 +87,14 @@ export function SidebarLayout({
   activeProfile,
   nav,
   courseCount,
+  userEmail,
   onSelectNav,
   onSwitchProfileHome,
   onSignOut,
   children,
 }: SidebarLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { t } = useLanguage();
 
   const handleNavClick = (id: NavSection) => {
     onSelectNav(id);
@@ -91,7 +102,7 @@ export function SidebarLayout({
   };
 
   const sidebarContent = (
-    <div className="lg-panel flex flex-col h-full rounded-[32px] overflow-hidden">
+    <div className="lg-panel flex flex-col h-full rounded-[32px] overflow-visible">
       {/* Brand header */}
       <div className="h-[72px] px-5 flex items-center justify-between border-b border-white/55">
         <button
@@ -110,7 +121,7 @@ export function SidebarLayout({
           type="button"
           onClick={() => setMobileOpen(false)}
           className="lg:hidden p-1.5 rounded-full text-[#435147] hover:bg-white/60 cursor-pointer"
-          aria-label="Fermer le menu"
+          aria-label={t("Fermer le menu", "Close menu")}
         >
           <X className="w-4 h-4" />
         </button>
@@ -125,7 +136,7 @@ export function SidebarLayout({
             onSwitchProfileHome();
           }}
           className="lg-subcard w-full text-left p-3 rounded-[22px] hover:bg-white/65 transition group cursor-pointer"
-          title="Revenir à l'accueil des profils"
+          title={t("Revenir à l’accueil des profils", "Back to profiles home")}
         >
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#17623D] to-[#0E4228] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_6px_14px_rgba(13,63,39,0.22)]">
@@ -142,17 +153,20 @@ export function SidebarLayout({
             <ArrowLeftRight className="w-3.5 h-3.5 text-[#526056] group-hover:text-[#145937] shrink-0" />
           </div>
           <p className="text-[11px] font-medium text-[#145937] mt-2 pt-2 border-t border-[#16201A]/8">
-            Changer de profil
+            {t("Changer de profil", "Switch profile")}
           </p>
         </button>
       </div>
 
       {/* Calm grouped vertical navigation */}
-      <nav className="flex-1 overflow-y-auto px-3.5 py-3 space-y-5" aria-label="Navigation principale">
+      <nav
+        className="flex-1 overflow-y-auto px-3.5 py-3 space-y-5"
+        aria-label={t("Navigation principale", "Main navigation")}
+      >
         {NAV_GROUPS.map((group) => (
-          <div key={group.title} className="space-y-1">
+          <div key={group.id} className="space-y-1">
             <p className="px-3.5 pb-1 text-[11px] font-medium text-[#5A685E]">
-              {group.title}
+              {t(group.fr, group.en)}
             </p>
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -174,7 +188,7 @@ export function SidebarLayout({
                         active ? "text-white" : "text-[#4D5C52]"
                       }`}
                     />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">{t(item.fr, item.en)}</span>
                   </span>
                   {item.id === "library" && (
                     <span
@@ -194,17 +208,14 @@ export function SidebarLayout({
         ))}
       </nav>
 
-      {/* Subtle footer theme switch & sign-out */}
-      <div className="p-3.5 border-t border-white/55 space-y-2">
-        <ThemeToggle variant="full" />
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="liquid-glass-btn w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-full text-xs font-medium text-[#36443B] dark:text-[#CAD8CE] hover:text-[#8E2424] transition cursor-pointer"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Se déconnecter</span>
-        </button>
+      {/* Unified Settings trigger (Language, Theme & Sign out) */}
+      <div className="p-3.5 border-t border-white/55">
+        <SettingsButton
+          variant="row"
+          placement="top-left"
+          userEmail={userEmail}
+          onSignOut={onSignOut}
+        />
       </div>
     </div>
   );
@@ -218,7 +229,7 @@ export function SidebarLayout({
       />
 
       {/* Desktop persistent floating Liquid Glass sidebar */}
-      <aside className="hidden lg:block w-[276px] shrink-0 sticky top-0 h-screen p-4 pr-2 z-20 print:hidden">
+      <aside className="hidden lg:block w-[276px] shrink-0 sticky top-0 h-screen p-4 pr-2 z-30 print:hidden">
         {sidebarContent}
       </aside>
 
@@ -239,29 +250,34 @@ export function SidebarLayout({
       {/* Main serene workspace column */}
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Mobile header bar */}
-        <header className="sticky top-0 z-20 mx-3 mt-3 px-4 h-14 flex items-center justify-between gap-4 rounded-full lg-panel lg:hidden print:hidden">
+        <header className="sticky top-0 z-30 mx-3 mt-3 px-4 h-14 flex items-center justify-between gap-4 rounded-full lg-panel lg:hidden print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               className="p-2 -ml-1 rounded-full text-[#16201A] hover:bg-white/60 cursor-pointer"
-              aria-label="Ouvrir le menu"
+              aria-label={t("Ouvrir le menu", "Open menu")}
             >
               <Menu className="w-5 h-5" />
             </button>
             <span className="text-sm font-semibold text-[#16201A] truncate">
-              {NAV_LABELS[nav]}
+              {t(NAV_LABELS[nav].fr, NAV_LABELS[nav].en)}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <ThemeToggle variant="icon" />
             <button
               type="button"
               onClick={onSwitchProfileHome}
               className="px-3.5 py-1.5 rounded-full liquid-glass-btn text-xs font-medium text-[#145937] whitespace-nowrap cursor-pointer"
             >
-              Profils
+              {t("Profils", "Profiles")}
             </button>
+            <SettingsButton
+              variant="icon"
+              placement="bottom-right"
+              userEmail={userEmail}
+              onSignOut={onSignOut}
+            />
           </div>
         </header>
 

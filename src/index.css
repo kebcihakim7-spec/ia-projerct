@@ -6,9 +6,9 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-parchment: #CFD6D9;
-  --color-ivory: #F4F6F7;
-  --color-sand-border: #B8C2C7;
+  --color-parchment: #F4F5F2;
+  --color-ivory: #F8F9F7;
+  --color-sand-border: #D2DAE0;
   --color-walnut: #141A1B;
   --color-taupe: #485254;
   --color-emerald-lab: #145937;
@@ -21,7 +21,7 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #cfd6d9;
+    background-color: #f4f5f2;
     color: #141a1b;
   }
 
@@ -36,20 +36,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Global serene architectural mineral-stone drafting canvas (rich depth, zero white-on-white) */
+/* Global airy daylight alabaster-mist canvas with delicate sky & sage ambient light */
 .etudelab-canvas {
   background:
-    radial-gradient(circle at 14% 16%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 44%),
-    radial-gradient(circle at 86% 14%, rgba(130, 148, 160, 0.28) 0%, rgba(130, 148, 160, 0) 44%),
-    radial-gradient(circle at 76% 88%, rgba(20, 89, 55, 0.06) 0%, rgba(20, 89, 55, 0) 46%),
-    linear-gradient(155deg, #d7dde0 0%, #cbd3d7 52%, #c0c9ce 100%);
+    radial-gradient(circle at 12% 14%, rgba(255, 251, 244, 0.92) 0%, rgba(255, 251, 244, 0) 46%),
+    radial-gradient(circle at 86% 10%, rgba(214, 232, 252, 0.62) 0%, rgba(214, 232, 252, 0) 46%),
+    radial-gradient(circle at 78% 88%, rgba(208, 236, 224, 0.50) 0%, rgba(208, 236, 224, 0) 48%),
+    linear-gradient(155deg, #f8f7f3 0%, #eff3f5 54%, #e9f0ed 100%);
   background-attachment: fixed;
 }
 
 .etudelab-canvas-grid {
   background-image:
-    linear-gradient(to right, rgba(20, 26, 27, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 26, 27, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(20, 34, 42, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 34, 42, 0.032) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -78,51 +78,46 @@
 .lg-panel {
   background:
     linear-gradient(
-      150deg,
-      rgba(255, 255, 255, 0.56) 0%,
-      rgba(241, 244, 246, 0.36) 55%,
-      rgba(222, 228, 232, 0.44) 100%
+      155deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(252, 253, 254, 0.78) 55%,
+      rgba(244, 248, 250, 0.84) 100%
     );
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 28, 38, 0.09);
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.86),
-    inset 0 -2px 6px rgba(15, 23, 28, 0.06),
-    0 18px 44px rgba(15, 23, 28, 0.12),
-    0 3px 10px rgba(15, 23, 28, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 40px rgba(15, 28, 38, 0.08),
+    0 2px 8px rgba(15, 28, 38, 0.04);
 }
 
 .lg-subcard {
   background:
     linear-gradient(
-      160deg,
-      rgba(255, 255, 255, 0.50) 0%,
-      rgba(232, 237, 240, 0.34) 100%
+      165deg,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(247, 249, 251, 0.76) 100%
     );
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 28, 38, 0.085);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.78),
-    0 8px 22px rgba(15, 23, 28, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 18px rgba(15, 28, 38, 0.055);
 }
 
 .liquid-glass-field,
 .lg-input {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.60) 0%,
-    rgba(244, 248, 245, 0.44) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(15, 28, 38, 0.13);
   box-shadow:
-    inset 0 1px 2px rgba(13, 63, 39, 0.05),
-    0 2px 8px rgba(14, 34, 24, 0.04);
+    inset 0 1px 2px rgba(15, 28, 38, 0.04),
+    0 1px 4px rgba(15, 28, 38, 0.03);
 }
 
 .liquid-glass-field:focus,
 .lg-input:focus {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(20, 89, 55, 0.48);
+  background: #ffffff;
+  border-color: rgba(20, 89, 55, 0.55);
   box-shadow: 0 0 0 3px rgba(20, 89, 55, 0.14);
   outline: none;
 }
@@ -131,22 +126,23 @@
 .lg-btn-ghost {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(232, 240, 235, 0.36) 100%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(243, 246, 248, 0.84) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(15, 28, 38, 0.11);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.86),
-    0 4px 14px rgba(14, 34, 24, 0.07);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 3px 10px rgba(15, 28, 38, 0.06);
 }
 
 .liquid-glass-btn:hover,
 .lg-btn-ghost:hover {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(236, 244, 239, 0.58) 100%
+    #ffffff 0%,
+    rgba(246, 249, 251, 0.96) 100%
   );
+  border-color: rgba(15, 28, 38, 0.17);
 }
 
 .lg-btn-primary {
@@ -474,6 +470,35 @@
 .animate-dropdown-liquid {
   animation: dropdownLiquid 210ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   transform-origin: top center;
+}
+
+@keyframes errorGlowIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+    text-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0);
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.42);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    text-shadow: 0 0 4px rgba(239, 68, 68, 0.18);
+  }
+}
+
+.animate-error-glow {
+  animation: errorGlowIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lg-input-error {
+  border-color: rgba(220, 38, 38, 0.72) !important;
+  box-shadow:
+    0 0 0 3px rgba(239, 68, 68, 0.18),
+    0 0 16px rgba(239, 68, 68, 0.22) !important;
 }
 
 /* Smooth theme transition without breaking transform animations */

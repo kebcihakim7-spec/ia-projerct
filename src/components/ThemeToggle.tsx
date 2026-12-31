@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Monitor } from "lucide-react";
 import { useTheme, type ThemeMode } from "../hooks/useTheme";
+import { useLanguage } from "../hooks/useLanguage";
 
 interface ThemeToggleProps {
   variant?: "pill" | "icon" | "full";
@@ -108,6 +109,9 @@ const AUTO_CLOSE_MS = 2200; // Calm wait before retracting
 
 export function ThemeToggle({ variant = "pill", className = "" }: ThemeToggleProps) {
   const { theme, isDark, setTheme } = useTheme();
+  const { t } = useLanguage();
+  const modeLabel = (m: ThemeMode) =>
+    m === "light" ? t("Clair", "Light") : m === "system" ? t("Système", "System") : t("Sombre", "Dark");
   const [open, setOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -225,7 +229,7 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
         data-mode={theme}
         data-open={open ? "true" : "false"}
         role={open ? "radiogroup" : undefined}
-        aria-label="Choisir le thème"
+        aria-label={t("Choisir le thème", "Choose theme")}
         className="theme-slider-track relative flex items-center rounded-full overflow-hidden select-none"
         style={{
           width: `${open ? EXPANDED_W : COLLAPSED_W}px`,
@@ -252,8 +256,8 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
           <button
             type="button"
             onClick={handleOpen}
-            aria-label={`Thème : ${LABELS[theme]}. Cliquer pour changer.`}
-            title={`Thème : ${LABELS[theme]}`}
+            aria-label={t(`Thème : ${LABELS[theme]}. Cliquer pour changer.`, `Theme: ${modeLabel(theme)}. Click to change.`)}
+            title={t(`Thème : ${LABELS[theme]}`, `Theme: ${modeLabel(theme)}`)}
             className="relative z-10 w-full h-full rounded-full cursor-pointer focus:outline-none"
           />
         ) : (
@@ -267,8 +271,8 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  aria-label={`Mode ${LABELS[m]}`}
-                  title={`Mode ${LABELS[m]}`}
+                  aria-label={t(`Mode ${LABELS[m]}`, `${modeLabel(m)} mode`)}
+                  title={t(`Mode ${LABELS[m]}`, `${modeLabel(m)} mode`)}
                   onClick={() => handleSelect(m)}
                   className="group/slot flex items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#145937]/50 dark:focus-visible:ring-[#60A5FA]/60"
                   style={{ width: `${SLOT}px`, height: `${SLOT}px` }}
@@ -289,7 +293,7 @@ export function ThemeToggle({ variant = "pill", className = "" }: ThemeTogglePro
     return (
       <div className="flex items-center justify-between gap-2 px-1">
         <span className="text-[11px] font-medium text-[#4B5950] dark:text-[#97AA9E] pl-1 whitespace-nowrap">
-          Thème · <span className="text-[#16201A] dark:text-[#E7EFE9]">{LABELS[theme]}</span>
+          {t("Thème", "Theme")} · <span className="text-[#16201A] dark:text-[#E7EFE9]">{modeLabel(theme)}</span>
         </span>
         {control}
       </div>
